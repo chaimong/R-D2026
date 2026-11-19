@@ -2465,13 +2465,13 @@ function generate(){
        en:en(['inn','theo','goal','lv'],()=>`An Instructional Model Integrating ${E.inn} Based on ${E.theo} to Improve the ${E.goal} of ${E.lv}`)}
     ].map(t=>({...t,en:t.en?cap(t.en):null}));
     const EF=effInfo(effSelected(),inn),MV=readMV();MV.preds=MV.preds.map(esc);MV.pTxt=thJoin(MV.preds);
-    /* One objective per R&D role (needs → development → trial → evaluation); trial results become sub-objectives */
+    /* Objectives follow the phases of the chosen R&D design (one per phase; Borg & Gall grouped into its 4 clusters);
+       the experimental results attach to the main trial objective as sub-objectives */
     const objSub=[XT.obj,...(MV.rel?[MV.rel.obj(MV.pTxt,goal)]:[])];
-    const objs=[`เพื่อศึกษาสภาพปัญหา ความต้องการจำเป็น และแนวทางการพัฒนา${inn}สำหรับ${lvP}`,
-      `เพื่อพัฒนา${inn}ตามแนวคิด${theo} ให้มีคุณภาพและมีประสิทธิภาพตาม${EF.crit}`,
-      objSub.length>1?`เพื่อศึกษาผลการใช้${inn} ดังนี้`:`เพื่อศึกษาผลการใช้${inn} โดย${XT.obj.replace(/^เพื่อ/,'')}`,
-      `เพื่อประเมินความพึงพอใจของ${lvP}ที่มีต่อ${inn} และปรับปรุง${inn}ให้มีความสมบูรณ์พร้อมเผยแพร่`];
-    CR={sw:!!(INNS.find(x=>x.id===iid)||{}).sw,titles,objs,objSub,theo,inn,goal,goals,MV,lv,lvP,lvId,sub,ST,prob,con,E,design,idm,sdm,xd,dir,ctrl,XT,S:STATS[xd.stat],EF,effLb:EF.lb,effAct:EF.act,SM:readSampling()};
+    const rqSub=[XT.rq,...(MV.rel?[MV.rel.rq(MV.pTxt,goal)]:[])];
+    const OB=buildObjectives(design,{inn,theo,lvP,goal,EF,XT,objSub,rqSub});
+    const objs=OB.map(o=>o.t);
+    CR={sw:!!(INNS.find(x=>x.id===iid)||{}).sw,titles,objs,objSub,OB,theo,inn,goal,goals,MV,lv,lvP,lvId,sub,ST,prob,con,E,design,idm,sdm,xd,dir,ctrl,XT,S:STATS[xd.stat],EF,effLb:EF.lb,effAct:EF.act,SM:readSampling()};
     CR.merged=integrate(idm,sdm).map(s=>({...s,d:stepDesc(s.tag,CR)}));
     renderRes(CR);
     $('loadState').classList.add('hidden');
@@ -2496,7 +2496,64 @@ function effInfo(ids,inn){
 }
 function effCites(m){return (m.refs||EFF_REFS[m.id]||[m.ref]).map(cite).join('; ');}
 /* Objective i with its numbered sub-objectives (3.1, 3.2 …) on following lines */
-function objText(r,i){return r.objs[i]+(i===2&&r.objSub.length>1?r.objSub.map((s,j)=>`<br>${i+1}.${j+1} ${s}`).join(''):'');}
+/* Objective templates per R&D design: ph = phase indices the objective covers.
+   {crit} quality/effectiveness criteria · {trial} experimental comparison · {sat} satisfaction */
+const OBJ_T={
+  rattana:[[[0],'เพื่อศึกษาข้อมูลพื้นฐานและความต้องการในการพัฒนา{inn}สำหรับ{lvP}'],[[1],'เพื่อออกแบบและพัฒนา{inn}ตามแนวคิด{theo}{crit}'],[[2],'เพื่อทดลองใช้{inn}กับ{lvP}{trial}'],[[3],'เพื่อประเมินผลและปรับปรุง{inn} โดยศึกษา{sat}']],
+  borg_gall:[[[0],'เพื่อวิจัยและเก็บรวบรวมข้อมูลพื้นฐานเกี่ยวกับสภาพปัญหาและความต้องการในการพัฒนา{inn}สำหรับ{lvP}'],[[1,2,3,4],'เพื่อวางแผน พัฒนาต้นแบบ ทดสอบภาคสนามเบื้องต้น และปรับปรุง{inn}{crit}'],[[5,6,7],'เพื่อทดสอบภาคสนามหลักและทดสอบภาคสนามเพื่อการใช้งานของ{inn}{trial}'],[[8,9],'เพื่อปรับปรุง{inn}ขั้นสุดท้ายโดยศึกษา{sat} และเผยแพร่เพื่อการนำไปใช้']],
+  plomp:[[[0],'เพื่อวิจัยเบื้องต้นด้านความต้องการ บริบท และกรอบแนวคิดในการพัฒนา{inn}สำหรับ{lvP}'],[[1],'เพื่อพัฒนาต้นแบบ{inn}ตามแนวคิด{theo}เป็นรอบ (Iterations) พร้อมการประเมินระหว่างพัฒนา{crit}'],[[2],'เพื่อประเมินผล{inn}เชิงสรุป{trial} ศึกษา{sat} และสรุปหลักการออกแบบ']],
+  richey:[[[0],'เพื่อวิเคราะห์ปัญหา ผู้เรียน และบริบทในการพัฒนา{inn}สำหรับ{lvP}'],[[1],'เพื่อออกแบบและพัฒนา{inn}ตามแนวคิด{theo}{crit}'],[[2],'เพื่อประเมินผล{inn}ทั้งระหว่างพัฒนาและเชิงสรุป{trial}'],[[3],'เพื่อสรุปข้อค้นพบและบทเรียนที่ได้จากการออกแบบและพัฒนา{inn} รวมทั้งศึกษา{sat}']],
+  dbr:[[[0],'เพื่อวิเคราะห์ปัญหาในทางปฏิบัติร่วมกับผู้ปฏิบัติ และกำหนดหลักการออกแบบเบื้องต้นของ{inn}สำหรับ{lvP}'],[[1],'เพื่อพัฒนา{inn}ตามหลักการออกแบบและแนวคิด{theo}{crit}'],[[2],'เพื่อทดลองใช้และปรับปรุง{inn}เป็นรอบในบริบทจริง{trial}'],[[3],'เพื่อสะท้อนผลและสร้างหลักการออกแบบ (Design Principles) ของ{inn} รวมทั้งศึกษา{sat}']],
+  edr_mr:[[[0],'เพื่อวิเคราะห์และสำรวจปัญหา บริบท และแนวทางแก้ปัญหาในการพัฒนา{inn}สำหรับ{lvP}'],[[1],'เพื่อออกแบบและสร้าง{inn}ตามแนวคิด{theo}{crit}'],[[2],'เพื่อประเมินและสะท้อนผลการใช้{inn}{trial}'],[[3],'เพื่อนำ{inn}ไปใช้และขยายผล โดยศึกษา{sat}']],
+  richey_model:[[[0],'เพื่อสังเคราะห์องค์ประกอบของ{inn}จากแนวคิด ทฤษฎี และงานวิจัยที่เกี่ยวข้อง'],[[1],'เพื่อพัฒนาและตรวจสอบความตรงของ{inn}{crit}'],[[2],'เพื่อทดลองใช้{inn}กับ{lvP}{trial}'],[[3],'เพื่อประเมินและปรับปรุง{inn} โดยศึกษา{sat}']],
+  dbir:[[[0],'เพื่อระบุปัญหาที่เกิดซ้ำในการปฏิบัติจากมุมมองของผู้มีส่วนได้ส่วนเสียในการพัฒนา{inn}สำหรับ{lvP}'],[[1],'เพื่อออกแบบ{inn}ร่วมกับผู้มีส่วนได้ส่วนเสียเป็นรอบ{crit}'],[[2],'เพื่อนำ{inn}ไปใช้ และศึกษาผลการเรียนรู้และการนำไปใช้{trial}'],[[3],'เพื่อสร้างขีดความสามารถของผู้สอนและสถานศึกษาให้ใช้{inn}ได้อย่างยั่งยืน รวมทั้งศึกษา{sat}']],
+  pdr:[[[0],'เพื่อสำรวจการปฏิบัติงานและความต้องการร่วมกับผู้ใช้ในการพัฒนา{inn}สำหรับ{lvP}'],[[1],'เพื่อค้นพบเป้าหมายและคุณลักษณะของ{inn}ร่วมกับผู้ใช้'],[[2],'เพื่อสร้างต้นแบบ{inn}ร่วมกับผู้ใช้{crit}'],[[3],'เพื่อทดลองใช้{inn}กับ{lvP}{trial}'],[[4],'เพื่อประเมินผลร่วมกับผู้ใช้และปรับปรุง{inn} โดยศึกษา{sat}']],
+  dsr:[[[0],'เพื่อระบุปัญหาและแรงจูงใจในการพัฒนา{inn}สำหรับ{lvP}'],[[1],'เพื่อกำหนดวัตถุประสงค์และคุณลักษณะของ{inn}ในฐานะแนวทางแก้ปัญหา'],[[2],'เพื่อออกแบบและพัฒนา{inn}{crit}'],[[3],'เพื่อสาธิตการใช้{inn}ในการแก้ปัญหากับ{lvP}'],[[4],'เพื่อประเมินผล{inn}เทียบกับวัตถุประสงค์ของแนวทางแก้ปัญหา{trial}'],[[5],'เพื่อสื่อสารผลการวิจัยและปรับปรุง{inn} โดยศึกษา{sat}']],
+  longi:[[[0],'เพื่อศึกษาข้อมูลพื้นฐานและวัดสถานะเริ่มต้นของ{lvP}ในการพัฒนา{inn}'],[[1],'เพื่อออกแบบและพัฒนา{inn}ตามแนวคิด{theo}{crit}'],[[2],'เพื่อทดลองใช้{inn}และศึกษาพัฒนาการของ{goal}จากการวัดซ้ำหลายช่วงเวลา{trial}'],[[3],'เพื่อติดตามความคงทนของผลการเรียนรู้ระยะยาวและปรับปรุง{inn} รวมทั้งศึกษา{sat}']],
+  cdr:[[[0],'เพื่อกำหนดคุณลักษณะทางปัญญาและเมทริกซ์ Q ของเนื้อหาที่ใช้พัฒนา{inn}'],[[1],'เพื่อพัฒนาแบบทดสอบวินิจฉัยและวินิจฉัยโปรไฟล์คุณลักษณะทางปัญญาของ{lvP}'],[[2],'เพื่อพัฒนา{inn}ตามโปรไฟล์การวินิจฉัย{crit}'],[[3],'เพื่อทดลองใช้{inn}และวินิจฉัยซ้ำ{trial}'],[[4],'เพื่อประเมินผลและปรับปรุง{inn} โดยศึกษา{sat}']],
+  aird:[[[0],'เพื่อศึกษาข้อมูลพื้นฐานและความต้องการในการพัฒนา{inn}สำหรับ{lvP} โดยใช้ปัญญาประดิษฐ์ช่วยและมนุษย์ตรวจสอบ'],[[1],'เพื่อออกแบบและพัฒนา{inn}ตามแนวคิด{theo}โดยมีปัญญาประดิษฐ์ช่วย{crit}'],[[2],'เพื่อทดลองใช้{inn}กับ{lvP}{trial}'],[[3],'เพื่อประเมินผล ปรับปรุง{inn} และเปิดเผยขอบเขตการใช้ปัญญาประดิษฐ์อย่างโปร่งใส รวมทั้งศึกษา{sat}']],
+  mmmm:[[[0],'เพื่อสำรวจสภาพปัญหาและความต้องการในการพัฒนา{inn}เชิงคุณภาพ'],[[1],'เพื่อสำรวจและจัดลำดับความต้องการจำเป็นในการพัฒนา{inn}เชิงปริมาณกับ{lvP}'],[[2],'เพื่อพัฒนา{inn}จากการบูรณาการข้อมูลเชิงคุณภาพและเชิงปริมาณ{crit}'],[[3],'เพื่อทดลองใช้{inn}และประเมินผลเชิงปริมาณ{trial}'],[[4],'เพื่ออธิบายผลการทดลองเชิงคุณภาพและบูรณาการผลทั้งสองแบบ รวมทั้งศึกษา{sat}']]};
+/* Research questions mirroring OBJ_T one-to-one. A trial entry is [single form with {trialq}, frame used when there are sub-questions] */
+const RQ_T={
+  rattana:['สภาพปัญหา ข้อมูลพื้นฐาน และความต้องการในการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร','{inn}ที่ออกแบบและพัฒนาตามแนวคิด{theo}{critq}',['{trialq}','ผลการทดลองใช้{inn}กับ{lvP}เป็นอย่างไร'],'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และควรปรับปรุง{inn}อย่างไร'],
+  borg_gall:['สภาพปัญหาและความต้องการในการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร','{inn}ที่ผ่านการพัฒนาต้นแบบ ทดสอบภาคสนามเบื้องต้น และปรับปรุงแล้ว{critq}',['{trialq}','ผลการทดสอบภาคสนามหลักและภาคสนามเพื่อการใช้งานของ{inn}เป็นอย่างไร'],'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และควรปรับปรุง{inn}ขั้นสุดท้ายก่อนเผยแพร่อย่างไร'],
+  plomp:['ความต้องการ บริบท และกรอบแนวคิดในการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร','ต้นแบบ{inn}ที่พัฒนาเป็นรอบตามแนวคิด{theo}{critq}',['{trialq} ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และได้หลักการออกแบบอะไรบ้าง','ผลการประเมินเชิงสรุปของ{inn} ความพึงพอใจของ{lvP} และหลักการออกแบบที่ได้เป็นอย่างไร']],
+  richey:['ปัญหา ผู้เรียน และบริบทในการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร','{inn}ที่ออกแบบและพัฒนาตามแนวคิด{theo}{critq}',['{trialq}','ผลการประเมิน{inn}ทั้งระหว่างพัฒนาและเชิงสรุปเป็นอย่างไร'],'ข้อค้นพบและบทเรียนที่ได้จากการออกแบบและพัฒนา{inn}มีอะไรบ้าง และความพึงพอใจของ{lvP}อยู่ในระดับใด'],
+  dbr:['ปัญหาในทางปฏิบัติและหลักการออกแบบเบื้องต้นของ{inn}สำหรับ{lvP}เป็นอย่างไร','{inn}ที่พัฒนาตามหลักการออกแบบและแนวคิด{theo}{critq}',['{trialq}','ผลการทดลองใช้และปรับปรุง{inn}เป็นรอบในบริบทจริงเป็นอย่างไร'],'หลักการออกแบบ (Design Principles) ของ{inn}ที่ได้จากการสะท้อนผลมีอะไรบ้าง และความพึงพอใจของ{lvP}อยู่ในระดับใด'],
+  edr_mr:['ปัญหา บริบท และแนวทางแก้ปัญหาในการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร','{inn}ที่ออกแบบและสร้างตามแนวคิด{theo}{critq}',['{trialq}','ผลการประเมินและการสะท้อนผลการใช้{inn}เป็นอย่างไร'],'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และควรนำ{inn}ไปใช้และขยายผลอย่างไร'],
+  richey_model:['องค์ประกอบของ{inn}ที่สังเคราะห์จากแนวคิด ทฤษฎี และงานวิจัยที่เกี่ยวข้องมีอะไรบ้าง','{inn}ที่พัฒนาและตรวจสอบความตรงแล้ว{critq}',['{trialq}','ผลการทดลองใช้{inn}กับ{lvP}เป็นอย่างไร'],'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และควรปรับปรุง{inn}อย่างไร'],
+  dbir:['ปัญหาที่เกิดซ้ำในการปฏิบัติจากมุมมองของผู้มีส่วนได้ส่วนเสียในการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร','{inn}ที่ออกแบบร่วมกับผู้มีส่วนได้ส่วนเสียเป็นรอบ{critq}',['{trialq}','ผลการเรียนรู้และผลการนำ{inn}ไปใช้เป็นอย่างไร'],'แนวทางสร้างขีดความสามารถให้ผู้สอนและสถานศึกษาใช้{inn}ได้อย่างยั่งยืนเป็นอย่างไร และความพึงพอใจของ{lvP}อยู่ในระดับใด'],
+  pdr:['การปฏิบัติงานและความต้องการของผู้ใช้ในการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร','เป้าหมายและคุณลักษณะของ{inn}ที่ค้นพบร่วมกับผู้ใช้มีอะไรบ้าง','ต้นแบบ{inn}ที่สร้างร่วมกับผู้ใช้{critq}',['{trialq}','ผลการทดลองใช้{inn}กับ{lvP}เป็นอย่างไร'],'ผลการประเมินร่วมกับผู้ใช้และความพึงพอใจของ{lvP}ที่มีต่อ{inn}เป็นอย่างไร'],
+  dsr:['ปัญหาและแรงจูงใจในการพัฒนา{inn}สำหรับ{lvP}มีอะไรบ้าง','วัตถุประสงค์และคุณลักษณะของ{inn}ในฐานะแนวทางแก้ปัญหาควรเป็นอย่างไร','{inn}ที่ออกแบบและพัฒนาขึ้น{critq}','การสาธิตการใช้{inn}ในการแก้ปัญหากับ{lvP}เป็นอย่างไร',['{trialq}','ผลการประเมิน{inn}เทียบกับวัตถุประสงค์ของแนวทางแก้ปัญหาเป็นอย่างไร'],'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และควรสื่อสารผลและปรับปรุง{inn}อย่างไร'],
+  longi:['ข้อมูลพื้นฐานและสถานะเริ่มต้นของ{lvP}ในการพัฒนา{inn}เป็นอย่างไร','{inn}ที่ออกแบบและพัฒนาตามแนวคิด{theo}{critq}',['{trialq}','พัฒนาการของ{goal}จากการวัดซ้ำหลายช่วงเวลาเป็นอย่างไร'],'ผลการเรียนรู้มีความคงทนในระยะยาวหรือไม่ และความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด'],
+  cdr:['คุณลักษณะทางปัญญาและเมทริกซ์ Q ของเนื้อหาที่ใช้พัฒนา{inn}มีอะไรบ้าง','แบบทดสอบวินิจฉัยมีคุณภาพหรือไม่ และ{lvP}มีโปรไฟล์คุณลักษณะทางปัญญาเป็นอย่างไร','{inn}ที่พัฒนาตามโปรไฟล์การวินิจฉัย{critq}',['{trialq}','ผลการทดลองใช้{inn}และการวินิจฉัยซ้ำเป็นอย่างไร'],'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และควรปรับปรุง{inn}อย่างไร'],
+  aird:['ข้อมูลพื้นฐานและความต้องการในการพัฒนา{inn}สำหรับ{lvP} ที่ได้จากการใช้ปัญญาประดิษฐ์ช่วยและมนุษย์ตรวจสอบ เป็นอย่างไร','{inn}ที่ออกแบบและพัฒนาโดยมีปัญญาประดิษฐ์ช่วย{critq}',['{trialq}','ผลการทดลองใช้{inn}กับ{lvP}เป็นอย่างไร'],'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด และขอบเขตการใช้ปัญญาประดิษฐ์ในการวิจัยครั้งนี้เป็นอย่างไร'],
+  mmmm:['สภาพปัญหาและความต้องการในการพัฒนา{inn}จากข้อมูลเชิงคุณภาพเป็นอย่างไร','ความต้องการจำเป็นในการพัฒนา{inn}ของ{lvP}เรียงลำดับความสำคัญอย่างไร','{inn}ที่พัฒนาจากการบูรณาการข้อมูลเชิงคุณภาพและเชิงปริมาณ{critq}',['{trialq}','ผลการทดลองใช้{inn}เชิงปริมาณเป็นอย่างไร'],'ข้อมูลเชิงคุณภาพอธิบายผลการทดลองได้อย่างไร และความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด']};
+const RQ_ROLE={needs:'สภาพปัญหา ความต้องการจำเป็น และแนวทางการพัฒนา{inn}สำหรับ{lvP}เป็นอย่างไร',dev:'{inn}ที่พัฒนาขึ้น{critq}',trial:['{trialq}','ผลการใช้{inn}เป็นอย่างไร'],eval:'ความพึงพอใจของ{lvP}ที่มีต่อ{inn}อยู่ในระดับใด'};
+/* Fallback for a design without a template: one objective per role section */
+const OBJ_ROLE={needs:'เพื่อศึกษาสภาพปัญหา ความต้องการจำเป็น และแนวทางการพัฒนา{inn}สำหรับ{lvP}',dev:'เพื่อพัฒนา{inn}ตามแนวคิด{theo}{crit}',trial:'เพื่อศึกษาผลการใช้{inn}{trial}',eval:'เพื่อประเมินความพึงพอใจของ{lvP}ที่มีต่อ{inn} และปรับปรุง{inn}ให้มีความสมบูรณ์พร้อมเผยแพร่'};
+function buildObjectives(D,v){
+  const rows=OBJ_T[D.id]||sectionsOf(D).map(s=>[s.idx,OBJ_ROLE[s.roles[0]]]);
+  const crit=` ให้มีคุณภาพและมีประสิทธิภาพตามเกณฑ์การประเมินแบบหลายมิติ (${v.EF.ms.map(m=>m.lb).join(', ')})`;
+  const many=v.objSub.length>1,trial=` โดย${v.XT.obj.replace(/^เพื่อ/,'')}`;
+  const sat=`ความพึงพอใจของ${v.lvP}ที่มีต่อ${v.inn}`;
+  const fillV=s=>s.replace(/\{(inn|theo|lvP|goal)\}/g,(_,k)=>v[k]);
+  const critq=`มีคุณภาพและมีประสิทธิภาพตามเกณฑ์การประเมินแบบหลายมิติ (${v.EF.ms.map(m=>m.lb).join(', ')}) หรือไม่`;
+  const qs=RQ_T[D.id];
+  return rows.map(([ph,t],i)=>{const sub=t.includes('{trial}'),role=D.phases[ph[ph.length-1]].role;
+    /* with several sub-objectives the list follows the sentence, so "ดังนี้" goes at the end */
+    if(sub)t=many?t.replace('{trial}','')+' ดังนี้':t.replace('{trial}',trial);
+    /* matching research question; a trial question becomes a frame + sub-questions when there are several */
+    let q=(qs&&qs[i])||RQ_ROLE[sub?'trial':role];
+    if(Array.isArray(q))q=many?q[1]:q[0].replace('{trialq}',v.rqSub[0]);
+    return{ph,role,sub,t:fillV(t.replace('{crit}',crit).replace('{sat}',sat)),q:fillV(q.replace('{critq}',critq))};});
+}
+/* objective numbers (1-based) whose phases belong to a role, e.g. "1–2" */
+function objNo(r,role){const n=r.OB.map((o,i)=>o.role===role?i+1:0).filter(Boolean);if(!n.length)n.push(r.OB.length);return n.length===1?`${n[0]}`:`${n[0]}–${n[n.length-1]}`;}
+/* index of the objective a role section quotes: the trial objective carrying the sub-objectives, else the last one of that role */
+function objIdx(r,role){if(role==='trial'){const s=r.OB.findIndex(o=>o.sub);if(s>=0)return s;}let k=-1;r.OB.forEach((o,i)=>{if(o.role===role)k=i;});return k<0?r.OB.length-1:k;}
+function objPhases(r,i){const D=r.design,p=r.OB[i].ph;return p.length>1?`${D.unit} ${p[0]+1}–${p[p.length-1]+1}`:`${D.unit} ${p[0]+1}`;}
+function objText(r,i){return r.objs[i]+(r.OB[i].sub&&r.objSub.length>1?r.objSub.map((s,j)=>`<br>${i+1}.${j+1} ${s}`).join(''):'');}
 function objItems(r){return r.objs.map((o,i)=>`<li>${objText(r,i)}</li>`).join('');}
 function devLabel(r){return r.sdm?`${r.idm.short} + ${r.sdm.short}`:r.idm.short;}
 function renderRes(r){
@@ -3136,7 +3193,7 @@ function statSection(r,X,C){
   </table>`;
 }
 function roleBlocks(role,r,X,C){
-  const inn=r.inn,o=ROLE[role].obj;
+  const inn=r.inn,o=objNo(r,role);
   if(role==='needs')return[
     ['วัตถุประสงค์',`<p class="ind">เพื่อศึกษาสภาพปัญหา ข้อมูลพื้นฐาน และความต้องการในการพัฒนา${inn} (สอดคล้องกับวัตถุประสงค์การวิจัยข้อที่ ${o})</p>`],
     ['แหล่งข้อมูลและกลุ่มผู้ให้ข้อมูล',`<ol><li>เอกสาร ได้แก่ ${X.cu.cur} ตำรา และงานวิจัยที่เกี่ยวข้องกับ${inn}และแนวคิด${r.theo}</li><li>ผู้${r.ST.teach} จำนวน..... คน ได้มาโดยการเลือกแบบเจาะจง (Purposive Sampling)</li><li>${r.lvId==='early'?'ครูปฐมวัยและผู้ปกครองของเด็กปฐมวัย':r.lvP} จำนวน${r.SM.sn?`ไม่น้อยกว่า ${r.SM.sn}`:'.....'} คน กำหนดขนาดด้วย${r.SM.svy.lb} (${cite(r.SM.svy.ref)}) และได้มาโดยการสุ่มแบบแบ่งชั้นตามสัดส่วน (Proportional Stratified Random Sampling)</li></ol>${surveyBlock(r)}`],
@@ -3172,7 +3229,7 @@ function roleBlocks(role,r,X,C){
     }
     frame+=`<ol>${M.map(s=>`<li><b>${s.th} (${s.en})</b> ${s.d}</li>`).join('')}</ol>`;
     return[
-      ['วัตถุประสงค์',`<p class="ind">${r.objs[1]} (สอดคล้องกับวัตถุประสงค์การวิจัยข้อที่ ${o})</p>`],
+      ['วัตถุประสงค์',`<p class="ind">${r.objs[objIdx(r,'dev')]} (สอดคล้องกับวัตถุประสงค์การวิจัยข้อที่ ${o})</p>`],
       ['กรอบการพัฒนานวัตกรรม',frame],
       ...(r.sw||r.sdm?[['การออกแบบระบบ (System Design)',sysDesign(r,C)]]:[]),
       ['เกณฑ์การคัดเลือกผู้เชี่ยวชาญและผู้เรียนที่ใช้ทดลอง (Selection Criteria)',(()=>{const t=C.nt();return `<p class="ind">ผู้วิจัยกำหนดเกณฑ์การคัดเลือกผู้เชี่ยวชาญและผู้เรียนที่ใช้ทดลองหาประสิทธิภาพของ${inn} ดังตารางที่ ${t}</p>
@@ -3192,7 +3249,7 @@ function roleBlocks(role,r,X,C){
     const t=C.nt(),tv=C.nt(),S=r.S;
     const nTxt=S.n?`กำหนดขนาดกลุ่มตัวอย่างด้วยโปรแกรม G*Power 3 (${cite('faul')}) ที่ขนาดอิทธิพลระดับปานกลาง (${S.eff}) (${cite('cohen')}) ระดับนัยสำคัญ .05${S.t?` การทดสอบแบบ${r.dir==='one'?'ทางเดียว':'สองทาง'}`:''} และอำนาจการทดสอบ .80 ได้ขนาดกลุ่มตัวอย่างไม่น้อยกว่า ${S.n[r.dir]} คน${S.per?'ต่อกลุ่ม':''} ผู้วิจัยจึงเลือกห้องเรียนที่มีจำนวนผู้เรียนเพียงพอ และเผื่อการสูญหายของกลุ่มตัวอย่างร้อยละ 10`:'กำหนดจำนวนครั้งของการวัดก่อนและหลังการทดลองอย่างน้อยช่วงละ 4 ครั้ง เพื่อให้เห็นแนวโน้มที่คงที่ก่อนการทดลองและสามารถแยกผลของการทดลองออกจากแนวโน้มเดิมได้';
     return[
-      ['วัตถุประสงค์',`<p class="ind">${objText(r,2)} (สอดคล้องกับวัตถุประสงค์การวิจัยข้อที่ ${o})</p>`],
+      ['วัตถุประสงค์',`<p class="ind">${objText(r,objIdx(r,'trial'))} (สอดคล้องกับวัตถุประสงค์การวิจัยข้อที่ ${o})</p>`],
       ...SB,
       ['เกณฑ์การคัดเลือกกลุ่มตัวอย่าง (Selection Criteria)',crit],
       ['แบบแผนการทดลอง',`<p class="ind">การวิจัยในขั้นนี้เป็น${GT[r.xd.grp].th} (${GT[r.xd.grp].en}) ใช้แบบแผน${r.xd.th} (${r.xd.lb}) (${cite('campbell')}) ดังตารางที่ ${t}</p>${designTable(r,t)}${validityTable(r,tv)}`],
@@ -3249,10 +3306,17 @@ function ch3(r,X){
   <table class="bk small">
     <thead><tr><th style="width:24%">วัตถุประสงค์</th><th style="width:13%">ขั้นตอน</th><th>แหล่งข้อมูล</th><th>เครื่องมือ</th><th style="width:20%">การวิเคราะห์ข้อมูล</th></tr></thead>
     <tbody>
-      <tr><td>1. ${r.objs[0].replace(/^เพื่อ/,'')}</td><td>${loc('needs')}</td><td>เอกสาร; ผู้สอน; ผู้เรียน</td><td>แบบวิเคราะห์เอกสาร; แบบสัมภาษณ์; แบบสอบถาม</td><td>Content Analysis; x̄, S.D.; PNI<sub>Modified</sub></td></tr>
-      <tr><td>2. ${r.objs[1].replace(/^เพื่อ/,'')}</td><td>${loc('dev')}</td><td>ผู้เชี่ยวชาญ 5 ท่าน; ผู้เรียนที่ไม่ใช่กลุ่มตัวอย่าง (3, 9, 30 คน)${r.EF.teach?'; ผู้สอน':''}</td><td>แบบประเมินคุณภาพ; ${[...new Set(r.EF.ms.map(m=>effTool(m,r)))].join('; ')}</td><td>IOC; x̄, S.D.; ${r.effLb}</td></tr>
-      <tr><td>3${r.objSub.length>1?'.1':''}. ${(r.objSub.length>1?r.objSub[0]:r.objs[2]).replace(/^เพื่อ/,'')}</td><td>${loc('trial')}</td><td>${r.xd.ctrl?'กลุ่มทดลองและกลุ่มควบคุม':'กลุ่มทดลอง 1 กลุ่ม'}</td><td>${X.instr}</td><td>${r.MV.ms?`${r.MV.ms.short}; ${r.MV.ms.follow}`:r.S.short}</td></tr>${r.MV.rel?`<tr><td>3.2 ${r.objSub[1].replace(/^เพื่อ/,'')}</td><td>${loc('trial')}</td><td>ผู้เรียน${r.xd.ctrl?'ทุกกลุ่ม':''}</td><td>แบบวัดตัวแปรพยากรณ์; ${X.instr}</td><td>${r.MV.rel.en}</td></tr>`:''}
-      <tr><td>4. ${r.objs[3].replace(/^เพื่อ/,'')}</td><td>${loc('eval')}</td><td>กลุ่มตัวอย่าง; ผู้สอน</td><td>${SATF(r).tool}</td><td>x̄, S.D.; t-test for One Sample</td></tr>
+      ${r.OB.map((ob,i)=>{const n=i+1,st=objPhases(r,i),txt=s=>s.replace(/^เพื่อ/,'');
+        const cells={
+          needs:`<td>เอกสาร; ผู้สอน; ${r.lvId==='early'?'ผู้ปกครอง':'ผู้เรียน'}</td><td>แบบวิเคราะห์เอกสาร; แบบสัมภาษณ์; แบบสอบถาม</td><td>Content Analysis; x̄, S.D.; PNI<sub>Modified</sub></td>`,
+          dev:`<td>ผู้เชี่ยวชาญ 5 ท่าน; ผู้เรียนที่ไม่ใช่กลุ่มตัวอย่าง (3, 9, 30 คน)${r.EF.teach?'; ผู้สอน':''}</td><td>แบบประเมินคุณภาพ; ${[...new Set(r.EF.ms.map(m=>effTool(m,r)))].join('; ')}</td><td>IOC; x̄, S.D.; ${r.effLb}</td>`,
+          trial:`<td>${r.xd.ctrl?'กลุ่มทดลองและกลุ่มควบคุม':'กลุ่มทดลอง 1 กลุ่ม'}</td><td>${X.instr}</td><td>${r.MV.ms?`${r.MV.ms.short}; ${r.MV.ms.follow}`:r.S.short}</td>`,
+          eval:`<td>กลุ่มตัวอย่าง; ผู้สอน</td><td>${SATF(r).tool}</td><td>x̄, S.D.; t-test for One Sample</td>`};
+        if(ob.sub&&r.objSub.length>1)return `<tr><td>${n}.1 ${txt(r.objSub[0])}</td><td>${st}</td>${cells.trial}</tr><tr><td>${n}.2 ${txt(r.objSub[1])}</td><td>${st}</td><td>ผู้เรียน${r.xd.ctrl?'ทุกกลุ่ม':''}</td><td>แบบวัดตัวแปรพยากรณ์; ${X.instr}</td><td>${r.MV.rel.en}</td></tr>`;
+        /* the objective that also studies satisfaction gets the satisfaction instrument added */
+        const sat=ob.role!=='eval'&&/ความพึงพอใจ/.test(ob.t)?`<tr><td></td><td></td><td>กลุ่มตัวอย่าง</td><td>${SATF(r).tool}</td><td>x̄, S.D.; t-test for One Sample</td></tr>`:'';
+        const role=ob.sub?'trial':ob.role;
+        return `<tr><td>${n}. ${txt(ob.t)}</td><td>${st}</td>${role==='trial'&&!ob.sub?`<td>กลุ่มตัวอย่าง</td><td>แบบบันทึกการใช้งาน; แบบสังเกต</td><td>x̄, S.D.; Content Analysis</td>`:cells[role]}</tr>${sat}`;}).join('')}
     </tbody>
   </table>
   <p class="ind">กำหนดระดับนัยสำคัญทางสถิติที่ .05 และแปลความหมายค่าเฉลี่ย ดังนี้ 4.51–5.00 = มากที่สุด; 3.51–4.50 = มาก; 2.51–3.50 = ปานกลาง; 1.51–2.50 = น้อย; 1.00–1.50 = น้อยที่สุด (${cite('boonchom')})</p>
@@ -3447,13 +3511,7 @@ function buildDoc(r){
   <p class="ind">อย่างไรก็ตาม จากการศึกษาสภาพ${r.ST.subL} ระดับ${r.lv} พบปัญหา “${r.prob}” อย่างต่อเนื่อง ส่งผลให้${r.goal}ของผู้เรียนอยู่ในระดับต่ำกว่าเกณฑ์ที่กำหนด</p>
   <p class="ind">จากการทบทวนวรรณกรรมและงานวิจัยที่เกี่ยวข้อง พบว่าแนวคิด${r.theo}มีประสิทธิภาพในการส่งเสริมการเรียนรู้ของผู้เรียน อย่างไรก็ตาม จากการวิเคราะห์และสังเคราะห์งานวิจัยยังพบช่องว่างการวิจัยทั้งด้านองค์ความรู้ หลักฐานเชิงประจักษ์ ระเบียบวิธี และบริบทของ${r.lvP} (รายละเอียดในบทที่ 2) ผู้วิจัยจึงมุ่งพัฒนา${r.inn}ตามแนวคิดดังกล่าว โดยใช้กระบวนการวิจัยและพัฒนาตามแบบแผน${D.lb} และพัฒนานวัตกรรมอย่างเป็นระบบตาม${r.idm.name}${r.sdm?` ร่วมกับ${r.sdm.name} ${r.sdm.sub}`:''} เพื่อใช้เป็นเครื่องมือในการแก้ไขปัญหาที่พบ และนำผลการวิจัยไปเป็นแนวทางในการพัฒนาคุณภาพการจัดการเรียนการสอนต่อไป</p>
   <h3>1.2 คำถามการวิจัย</h3>
-  <ol>
-    <li>สภาพปัญหา ความต้องการจำเป็น และแนวทางการพัฒนา${r.inn}สำหรับ${r.lvP}เป็นอย่างไร</li>
-    <li>${r.inn}ที่พัฒนาขึ้นมีคุณภาพและมีประสิทธิภาพตาม${r.EF.crit}หรือไม่</li>
-    <li>${r.XT.rq}</li>
-    <li>ความพึงพอใจของผู้เรียนที่มีต่อ${r.inn}อยู่ในระดับใด</li>
-    ${r.MV.rel?`<li>${r.MV.rel.rq(r.MV.pTxt,r.goal)}</li>`:''}
-  </ol>
+  <ol>${r.OB.map((o,i)=>`<li>${o.q}${o.sub&&r.objSub.length>1?[r.XT.rq,r.MV.rel.rq(r.MV.pTxt,r.goal)].map((s,j)=>`<br>${i+1}.${j+1} ${s}`).join(''):''}</li>`).join('')}</ol>
   <h3>1.3 วัตถุประสงค์การวิจัย</h3>
   <ol>${objItems(r)}</ol>
   <h3>1.4 สมมติฐานการวิจัย</h3>
