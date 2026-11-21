@@ -371,6 +371,38 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:p
 .gcard{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--surface-2);font-size:.84rem;line-height:1.6}
 .gcard b{display:block;color:var(--ink);margin-bottom:4px}.gcard span{color:var(--ink-2)}
 .grefs p{font-size:.84rem;line-height:1.6;color:var(--ink-2);padding-left:2.2em;text-indent:-2.2em;margin:0 0 8px}
+/* Guide: swim-lane workflow */
+.sl-head{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.sl-head b{display:block;font-size:1.02rem}.sl-head span{font-size:.8rem;color:var(--muted)}
+.sl-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#6d7cf0,#a06ad8);color:#fff}.sl-ico svg{width:20px;height:20px}
+.sl-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);margin:0 auto 12px;width:fit-content;max-width:100%}
+.sl-tabs button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;color:var(--ink-2);font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer}
+.sl-tabs button svg{width:16px;height:16px}
+.sl-tabs button:hover{background:var(--paper)}
+.sl-radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);display:inline-grid;place-items:center;flex:none}
+.sl-tabs button[aria-checked="true"] .sl-radio{border-color:var(--accent)}
+.sl-tabs button[aria-checked="true"] .sl-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.sl-card{border:1px solid var(--rule);border-radius:14px;background:var(--surface);padding:12px 12px 8px}
+.sl-title{display:flex;align-items:center;gap:8px;font-size:.9rem;margin:2px 4px 10px}.sl-title svg{width:16px;height:16px;color:#b88a2e;flex:none}
+.sl-scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--rule);background:var(--paper)}
+.sl-svg{display:block;font-family:inherit}
+.sl-lane{font-size:13px;font-weight:700}.sl-lane-off{font-size:11px;opacity:.7}.sl-topband{fill:var(--paper)}.sl-lane-en{font-size:10.5px;fill:var(--muted);font-style:italic}
+.sl-sep{stroke:var(--rule);stroke-dasharray:4 4}
+.sl-edge{fill:none;stroke:#a08a72;stroke-width:1.6;stroke-dasharray:5 4}.sl-arr{fill:#a08a72}
+.sl-elb{font-size:11px;font-weight:700;fill:var(--ink-2)}
+.sl-txt{font-size:12px;fill:var(--ink);font-weight:500}.sl-txt-s{fill:#fff;font-weight:700}
+.sl-task{fill:var(--surface);stroke-width:1.8}
+.sl-auto{fill:var(--surface);stroke:#c49a3c;stroke-width:1.6;stroke-dasharray:6 4}
+.sl-badge{fill:#c49a3c}.sl-badge-t{font-size:9.5px;font-weight:700;fill:#fff}
+.sl-dec{fill:var(--surface);stroke:#8a63d2;stroke-width:1.8}
+.sl-se{fill:#4f6bd8;stroke:#3f58bd;stroke-width:1.5}.sl-se.sl-end{fill:#2f9e6e;stroke:#23805a}
+.sl-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:.76rem;color:var(--ink-2);padding:10px 4px 2px}
+.sl-legend span{display:inline-flex;align-items:center;gap:6px}.sl-legend i{display:inline-block;width:22px;height:13px;border-radius:4px}
+.lg-t{border:1.8px solid #4f6bd8;background:var(--surface)}.lg-a{border:1.6px dashed #c49a3c;background:var(--surface)}
+.lg-d{width:12px!important;height:12px!important;border:1.8px solid #8a63d2;transform:rotate(45deg);border-radius:2px!important}.lg-s{background:#2f9e6e;border-radius:999px!important}
+.sl-steps{margin:0;padding-left:1.6em;font-size:.84rem;line-height:1.65}.sl-steps li{margin:0 0 6px}
+.sl-who{display:inline-block;font-size:.7rem;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:0 8px;margin-right:6px;vertical-align:1px}
+.sl-tag{display:inline-block;font-size:.68rem;font-weight:700;color:#fff;background:#c49a3c;border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}.sl-tag.d{background:#8a63d2}
 .gcit{display:inline-block;font-size:.68rem;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 5px;margin-left:6px;text-indent:0;vertical-align:1px}
 .rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:4px 0 14px}
 .rstats div{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
@@ -963,6 +995,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
     </div>
     <nav class="gtabs" role="tablist" aria-label="หัวข้อคู่มือ">
       <button role="tab" data-g="start" onclick="setGuideTab('start')"><i data-lucide="rocket"></i>เริ่มต้นใช้งาน</button>
+      <button role="tab" data-g="flow" onclick="setGuideTab('flow')"><i data-lucide="workflow"></i>ผังการทำงาน</button>
       <button role="tab" data-g="fields" onclick="setGuideTab('fields')"><i data-lucide="list-checks"></i>ข้อมูลทีละข้อ</button>
       <button role="tab" data-g="output" onclick="setGuideTab('output')"><i data-lucide="file-text"></i>ผลลัพธ์และเค้าโครง</button>
       <button role="tab" data-g="criteria" onclick="setGuideTab('criteria')"><i data-lucide="ruler"></i>เกณฑ์ทางวิชาการ</button>
@@ -983,11 +1016,11 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <li><b>ออกแบบการทดลอง (ข้อ 10–13)</b> เลือกแบบแผนการทดลอง 8 แบบตาม Campbell และ Stanley ทิศทางสมมติฐาน การวิเคราะห์ตัวแปรตามหลายตัว และสิ่งที่กลุ่มควบคุมได้รับ ระบบแสดงสัญลักษณ์แบบแผน ความตรงภายใน และสถิติทันที</li>
           <li><b>กำหนดกลุ่มตัวอย่าง (ข้อ 14–16)</b> เลือกขนาดอิทธิพล อำนาจการทดสอบ และอัตราการสูญหาย ระบบคำนวณขนาดตัวอย่างด้วย Power Analysis วิธีสุ่ม และขนาดตัวอย่างสำหรับการสำรวจ</li>
           <li><b>ประเมินนวัตกรรมแบบหลายมิติ (ข้อ 17)</b> เลือกวิธีจากกรอบ 8 มิติ 40 วิธี ควรครอบคลุมอย่างน้อย 3 มิติ (ประสิทธิภาพ ประสิทธิผล และคุณภาพ) หรือกด “ใช้ชุดที่แนะนำ”</li>
-          <li><b>กด “สร้างเค้าโครงการวิจัย”</b> ตรวจผลความสอดคล้อง 6 เกณฑ์ และเลือกชื่อเรื่อง</li>
+          <li><b>กด “สร้างเค้าโครงการวิจัย”</b> ตรวจผลความสอดคล้อง 7 เกณฑ์ และเลือกชื่อเรื่อง</li>
           <li><b>เปิดร่างเค้าโครงและตรวจเช็กลิสต์</b> ร่างอยู่ด้านซ้าย แบบตรวจสอบความครบถ้วน (สูงสุด 60 รายการ 7 หมวด) อยู่ด้านขวา คลิกรายการเพื่อไฮไลต์ตำแหน่งในร่างด้วยสีแดง</li>
           <li><b>ดาวน์โหลด .docx หรือพิมพ์ / PDF</b> ปุ่มจะปรากฏเมื่อตรวจเช็กลิสต์ครบทุกรายการ ไฟล์มีสารบัญ บทที่ 1–3 บรรณานุกรม ภาคผนวก ก (เช็กลิสต์) และภาคผนวก ข (หนังสือขอเชิญผู้เชี่ยวชาญ)</li>
         </ol>
-        <h4 class="gh">ผังการทำงานของระบบ</h4>
+        <h4 class="gh">ผังการทำงานของระบบ <a href="#" onclick="setGuideTab('flow');return false" style="font-weight:400;font-size:.8rem">ดูแผนภาพ Swim-lane โดยละเอียด →</a></h4>
         <div class="gflow"><span>ตัวแปร<br><small>ข้อ 1–6</small></span><i></i><span>ระเบียบวิธี<br><small>ข้อ 7–9</small></span><i></i><span>การทดลอง<br><small>ข้อ 10–13</small></span><i></i><span>กลุ่มตัวอย่าง<br><small>ข้อ 14–16</small></span><i></i><span>การประเมิน<br><small>ข้อ 17</small></span><i></i><span>ร่าง + เช็กลิสต์<br><small>.docx / PDF</small></span></div>
         <h4 class="gh">ข้อแนะนำเพื่อผลลัพธ์ที่ดีที่สุด</h4>
         <ul class="glist">
@@ -998,6 +1031,19 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <li>เกณฑ์ที่ระบุว่า “(ผู้วิจัยกำหนด)” เป็นค่าที่นิยมใช้ ไม่ใช่มาตรฐานตายตัว ควรยืนยันกับอาจารย์ที่ปรึกษาหรืออ้างงานวิจัยในสาขา</li>
           <li>ปุ่ม <b>ธีมระบบ</b> ปรับสีสถาบัน โหมดสว่าง/มืด และขนาดตัวอักษร โดยไม่มีผลต่อไฟล์ .docx</li>
         </ul>
+      </section>
+
+      <!-- 1b. WORKFLOW (swim-lane) -->
+      <section class="gpanel" data-g="flow">
+        <div class="sl-head"><span class="sl-ico"><i data-lucide="users-round"></i></span><div><b>ใครทำอะไร — แผนภาพ Swim-lane</b><span>แต่ละแถวคือผู้เกี่ยวข้อง อ่านจากซ้ายไปขวาตามลำดับเวลา กล่องเส้นประสีทองคือสิ่งที่ระบบทำให้อัตโนมัติ</span></div></div>
+        <div class="sl-tabs" role="radiogroup" aria-label="เลือกกระบวนการ" id="slTabs"></div>
+        <div class="sl-card">
+          <div class="sl-title" id="slTitle"></div>
+          <div class="sl-scroll" id="slScroll"></div>
+          <div class="sl-legend"><span><i class="lg-t"></i>งานที่ผู้ใช้ทำ</span><span><i class="lg-a"></i>ระบบทำให้อัตโนมัติ</span><span><i class="lg-d"></i>จุดตัดสินใจ</span><span><i class="lg-s"></i>เริ่มต้น / สิ้นสุด</span></div>
+        </div>
+        <h4 class="gh" id="slStepsH">ลำดับขั้นตอนโดยละเอียด</h4>
+        <ol class="sl-steps" id="slSteps"></ol>
       </section>
 
       <!-- 2. FIELDS -->
@@ -1034,7 +1080,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
       <section class="gpanel" data-g="output">
         <h4 class="gh">ผลลัพธ์บนหน้าจอ</h4>
         <ul class="glist">
-          <li><b>ผลการตรวจความสอดคล้อง</b> 6 เกณฑ์ (ปัญหา–นวัตกรรม, ปัญหา–ตัวแปรตาม, นวัตกรรม–กรอบแนวคิด, นวัตกรรม–รูปแบบการพัฒนาระบบ, แบบแผนการทดลอง–ความตรงภายใน, แบบแผน R&amp;D–วัตถุประสงค์) คะแนนถ่วงน้ำหนักตั้งแต่ 85 ขึ้นไปถือว่าสอดคล้องสูง</li>
+          <li><b>ผลการตรวจความสอดคล้อง</b> 7 เกณฑ์ (ปัญหา–นวัตกรรม, ปัญหา–ตัวแปรตาม, นวัตกรรม–กรอบแนวคิด, นวัตกรรม–รูปแบบการพัฒนาระบบ, แบบแผนการทดลอง–ความตรงภายใน, แบบแผน R&amp;D–แบบแผนการทดลอง, แบบแผน R&amp;D–วัตถุประสงค์) คะแนนถ่วงน้ำหนักตั้งแต่ 85 ขึ้นไปถือว่าสอดคล้องสูง</li>
           <li><b>หน้าต่างร่างเค้าโครง</b> แบ่ง 2 ฝั่ง: ร่างด้านซ้าย และแบบตรวจสอบความครบถ้วนด้านขวา เลื่อนดูได้อิสระหรือให้เช็กลิสต์เลื่อนตามบทที่กำลังอ่าน (บนโทรศัพท์และแท็บเล็ตแนวตั้ง เช็กลิสต์เป็นแผงเลื่อนออกด้านข้าง)</li>
           <li><b>ชื่อเรื่อง 4 แบบ</b> ภาษาไทยและอังกฤษ (R&amp;D, เชิงทดลอง, R&amp;D เพื่อส่งเสริม, การพัฒนารูปแบบการสอน)</li>
           <li><b>กรอบแนวคิด วัตถุประสงค์ ระยะการวิจัย</b> ขั้นตอนการพัฒนา และแบบแผนการทดลอง</li>
@@ -1075,7 +1121,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
             <tr><td>ดัชนีประสิทธิผล</td><td>E.I. ≥ 0.50</td><td>Goodman et al. (1980)</td><td><span class="gtag th">นิยมในไทย</span></td></tr>
             <tr><td>ความก้าวหน้าแบบปกติ</td><td>⟨g⟩ ≥ 0.30 (ปานกลาง)</td><td>Hake (1998)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>ขนาดอิทธิพล</td><td>d ≥ 0.40 (hinge point); 0.2/0.5/0.8</td><td>Hattie (2009); Cohen (1988)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
-            <tr><td>คุณภาพผลิตภัณฑ์</td><td>Validity–Practicality–Effectiveness; CVI ≥ 0.80</td><td>Nieveen (1999)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
+            <tr><td>คุณภาพผลิตภัณฑ์</td><td>Validity–Practicality–Effectiveness; I-CVI = 1.00 (3–5 ท่าน) / ≥ 0.78 (6 ท่านขึ้นไป), S-CVI/Ave ≥ 0.90</td><td>Nieveen (1999); Lynn (1986)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>ความสามารถในการใช้งาน</td><td>SUS ≥ 70</td><td>Brooke (1996); Bangor et al. (2008)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>ขนาดตัวอย่างการทดลอง</td><td>A priori power analysis α = .05, 1 − β = .80 (ตรงกับ G*Power)</td><td>Cohen (1988); Faul et al. (2007)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>ขนาดตัวอย่างการสำรวจ</td><td>Krejcie &amp; Morgan / Yamane / Cochran</td><td>Krejcie &amp; Morgan (1970) ฯลฯ</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
@@ -1786,11 +1832,11 @@ const EFF_METHODS=[
    hyp:'มีขนาดอิทธิพล (Cohen’s d) ไม่ต่ำกว่า 0.40',
    def:'ขนาดของความแตกต่างระหว่างคะแนนเฉลี่ยก่อนเรียนและหลังเรียนในหน่วยส่วนเบี่ยงเบนมาตรฐาน',
    tool:'แบบทดสอบก่อนเรียนและหลังเรียน (ฉบับคู่ขนาน)'},
-  {id:'nieveen',grp:'c3',lb:'VPE',name:'เกณฑ์คุณภาพผลิตภัณฑ์ 3 ด้าน: ความตรง ความเป็นไปได้ในการใช้ และประสิทธิผล (Validity–Practicality–Effectiveness)',en:'Product Quality Criteria',ref:'nieveen',
+  {id:'nieveen',grp:'c3',lb:'VPE',name:'เกณฑ์คุณภาพผลิตภัณฑ์ 3 ด้าน: ความตรง ความเป็นไปได้ในการใช้ และประสิทธิผล (Validity–Practicality–Effectiveness)',en:'Product Quality Criteria',ref:'nieveen',refs:['nieveen','lynn'],
    brief:'Validity · Practicality · Effectiveness — มาตรฐาน Design Research',
-   formula:'Validity: CVI = n<sub>(4–5)</sub> ÷ N<sub>expert</sub><br>Practicality: x̄ จากผู้สอนและผู้เรียน<br>Effectiveness: ผลลัพธ์การเรียนรู้',
-   vars:'n<sub>(4–5)</sub> = จำนวนผู้เชี่ยวชาญที่ให้ระดับ 4–5 ในแต่ละข้อ, N<sub>expert</sub> = จำนวนผู้เชี่ยวชาญทั้งหมด',
-   crit:'ความตรง (Validity): x̄ ≥ 3.51 และ CVI ≥ 0.80; ความเป็นไปได้ในการใช้ (Practicality): x̄ ≥ 3.51; ประสิทธิผล (Effectiveness): ผู้เรียนบรรลุผลลัพธ์ตามเกณฑ์ที่กำหนด',
+   formula:'Validity: I-CVI = n<sub>(3–4)</sub> ÷ N<sub>expert</sub>; S-CVI/Ave = ΣI-CVI ÷ k<br>Practicality: x̄ จากผู้สอนและผู้เรียน<br>Effectiveness: ผลลัพธ์การเรียนรู้',
+   vars:'n<sub>(3–4)</sub> = จำนวนผู้เชี่ยวชาญที่ประเมินความเกี่ยวข้องระดับ 3–4 (มาตรวัด 4 ระดับ) ในแต่ละข้อ, N<sub>expert</sub> = จำนวนผู้เชี่ยวชาญทั้งหมด, k = จำนวนข้อ',
+   crit:'ความตรง (Validity): x̄ ≥ 3.51 และ I-CVI = 1.00 (ผู้เชี่ยวชาญ 3–5 ท่าน) หรือ ≥ 0.78 (6 ท่านขึ้นไป), S-CVI/Ave ≥ 0.90; ความเป็นไปได้ในการใช้ (Practicality): x̄ ≥ 3.51; ประสิทธิผล (Effectiveness): ผู้เรียนบรรลุผลลัพธ์ตามเกณฑ์ที่กำหนด',
    hyp:'มีความตรง (Validity) และความเป็นไปได้ในการใช้ (Practicality) อยู่ในระดับมากขึ้นไป (x̄ ≥ 3.51)',
    def:'คุณภาพของนวัตกรรมใน 3 ด้าน ได้แก่ ความตรงตามทฤษฎีและเนื้อหา ความเป็นไปได้ในการนำไปใช้จริง และประสิทธิผลต่อผู้เรียน',
    tool:'แบบประเมินความตรงสำหรับผู้เชี่ยวชาญ และแบบประเมินความเป็นไปได้ในการใช้สำหรับผู้สอนและผู้เรียน'},
@@ -1885,7 +1931,7 @@ const EFF_METHODS=[
    formula:'I-CVI = n<sub>(3–4)</sub> ÷ N ; S-CVI/Ave = ΣI-CVI ÷ k',
    vars:'n<sub>(3–4)</sub> = จำนวนผู้เชี่ยวชาญที่ประเมินระดับ 3 หรือ 4 (มาตรวัด 4 ระดับ), N = จำนวนผู้เชี่ยวชาญ, k = จำนวนข้อ',
    crit:'I-CVI = 1.00 (ผู้เชี่ยวชาญ 3–5 ท่าน) หรือ ≥ 0.78 (6 ท่านขึ้นไป) และ S-CVI/Ave ≥ 0.90',k:'ความตรงเชิงเนื้อหา (S-CVI/Ave ≥ 0.90)',
-   hyp:'มีความตรงเชิงเนื้อหา (S-CVI/Ave) ไม่ต่ำกว่า 0.90',
+   hyp:'',
    def:'สัดส่วนของผู้เชี่ยวชาญที่ประเมินว่าองค์ประกอบของนวัตกรรมหรือข้อคำถามมีความเกี่ยวข้องในระดับสูง (Lynn, 1986; Polit & Beck, 2006)',
    tool:'แบบประเมินความตรงเชิงเนื้อหาสำหรับผู้เชี่ยวชาญ (มาตรวัด 4 ระดับ)'},
   {id:'aiken',grp:'c3',lb:'Aiken’s V',name:'สัมประสิทธิ์ความตรงของไอเคน (Aiken’s V)',en:'Aiken’s Validity Coefficient',ref:'aiken',it:'expert',
@@ -2048,6 +2094,8 @@ const EFF_METHODS=[
    def:'การรับรู้ของผู้สอนต่อคุณลักษณะ 5 ประการของนวัตกรรมที่ส่งผลต่อการยอมรับและการแพร่กระจาย (Rogers, 2003)',
    tool:'แบบประเมินคุณลักษณะของนวัตกรรมตามแนวคิดการแพร่กระจายนวัตกรรม'}];
 const effOf=ids=>EFF_METHODS.filter(m=>ids.includes(m.id));
+/* primary sources for the non-parametric alternatives named in Chapter 3 */
+const ALT_REF={'Wilcoxon Signed-Rank Test':'wilcoxon','Mann–Whitney U Test':'mannwhitney',"Quade's Nonparametric ANCOVA":'quade','Friedman Test':'friedman'};
 /* Methods to recommend for the chosen R&D design / ID model / SD model */
 function effRecommend(dId,iId,sdId){
   const s=new Set();
@@ -2107,7 +2155,11 @@ const REFS={
   coburn:{t:'Coburn, 2003',r:'Coburn, C. E. (2003). Rethinking scale: Moving beyond numbers to deep and lasting change. <em>Educational Researcher, 32</em>(6), 3–12. https://doi.org/10.3102/0013189X032006003'},
   rogers:{t:'Rogers, 2003',r:'Rogers, E. M. (2003). <em>Diffusion of innovations</em> (5th ed.). Free Press.'},
   rovinelli:{t:'Rovinelli & Hambleton, 1977',r:'Rovinelli, R. J., & Hambleton, R. K. (1977). On the use of content specialists in the assessment of criterion-referenced test item validity. <em>Dutch Journal of Educational Research, 2</em>, 49–60.'},
-  cronbach:{t:'Cronbach, 1951',r:'Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <em>Psychometrika, 16</em>(3), 297–334.'},
+  cronbach:{t:'Cronbach, 1951',r:'Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <em>Psychometrika, 16</em>(3), 297–334. https://doi.org/10.1007/BF02310555'},
+  wilcoxon:{t:'Wilcoxon, 1945',r:'Wilcoxon, F. (1945). Individual comparisons by ranking methods. <em>Biometrics Bulletin, 1</em>(6), 80–83. https://doi.org/10.2307/3001968'},
+  mannwhitney:{t:'Mann & Whitney, 1947',r:'Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. <em>The Annals of Mathematical Statistics, 18</em>(1), 50–60. https://doi.org/10.1214/aoms/1177730491'},
+  quade:{t:'Quade, 1967',r:'Quade, D. (1967). Rank analysis of covariance. <em>Journal of the American Statistical Association, 62</em>(320), 1187–1200. https://doi.org/10.1080/01621459.1967.10500925'},
+  friedman:{t:'Friedman, 1937',r:'Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. <em>Journal of the American Statistical Association, 32</em>(200), 675–701. https://doi.org/10.1080/01621459.1937.10503522'},
   cohen:{t:'Cohen, 1988',r:'Cohen, J. (1988). <em>Statistical power analysis for the behavioral sciences</em> (2nd ed.). Lawrence Erlbaum Associates.'},
   faul:{t:'Faul et al., 2007',r:'Faul, F., Erdfelder, E., Lang, A.-G., & Buchner, A. (2007). G*Power 3: A flexible statistical power analysis program for the social, behavioral, and biomedical sciences. <em>Behavior Research Methods, 39</em>(2), 175–191. https://doi.org/10.3758/BF03193146'},
   prisma:{t:'Page et al., 2021',r:'Page, M. J., McKenzie, J. E., Bossuyt, P. M., Boutron, I., Hoffmann, T. C., Mulrow, C. D., Shamseer, L., Tetzlaff, J. M., Akl, E. A., Brennan, S. E., Chou, R., Glanville, J., Grimshaw, J. M., Hróbjartsson, A., Lalu, M. M., Li, T., Loder, E. W., Mayo-Wilson, E., McDonald, S., . . . Moher, D. (2021). The PRISMA 2020 statement: An updated guideline for reporting systematic reviews. <em>BMJ, 372</em>, Article n71. https://doi.org/10.1136/bmj.n71'},
@@ -2121,25 +2173,25 @@ const REFS={
   bangor:{t:'Bangor et al., 2008',r:'Bangor, A., Kortum, P. T., & Miller, J. T. (2008). An empirical evaluation of the System Usability Scale. <em>International Journal of Human–Computer Interaction, 24</em>(6), 574–594. https://doi.org/10.1080/10447310802205776'},
   likert:{t:'Likert, 1932',r:'Likert, R. (1932). A technique for the measurement of attitudes. <em>Archives of Psychology, 22</em>(140), 1–55.'},
   anderson:{t:'Anderson & Krathwohl, 2001',r:'Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). <em>A taxonomy for learning, teaching, and assessing: A revision of Bloom’s taxonomy of educational objectives</em>. Longman.'},
-  brennan:{t:'Brennan, 1972',r:'Brennan, R. L. (1972). A generalized upper-lower item discrimination index. <em>Educational and Psychological Measurement, 32</em>(2), 289–303.'},
+  brennan:{t:'Brennan, 1972',r:'Brennan, R. L. (1972). A generalized upper-lower item discrimination index. <em>Educational and Psychological Measurement, 32</em>(2), 289–303. https://doi.org/10.1177/001316447203200206'},
   lincoln:{t:'Lincoln & Guba, 1985',r:'Lincoln, Y. S., & Guba, E. G. (1985). <em>Naturalistic inquiry</em>. Sage.'},
   koo:{t:'Koo & Li, 2016',r:'Koo, T. K., & Li, M. Y. (2016). A guideline of selecting and reporting intraclass correlation coefficients for reliability research. <em>Journal of Chiropractic Medicine, 15</em>(2), 155–163. https://doi.org/10.1016/j.jcm.2016.02.012'},
-  brislin:{t:'Brislin, 1970',r:'Brislin, R. W. (1970). Back-translation for cross-cultural research. <em>Journal of Cross-Cultural Psychology, 1</em>(3), 185–216.'},
-  shapiro:{t:'Shapiro & Wilk, 1965',r:'Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). <em>Biometrika, 52</em>(3–4), 591–611.'},
+  brislin:{t:'Brislin, 1970',r:'Brislin, R. W. (1970). Back-translation for cross-cultural research. <em>Journal of Cross-Cultural Psychology, 1</em>(3), 185–216. https://doi.org/10.1177/135910457000100301'},
+  shapiro:{t:'Shapiro & Wilk, 1965',r:'Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). <em>Biometrika, 52</em>(3–4), 591–611. https://doi.org/10.1093/biomet/52.3-4.591'},
   levene:{t:'Levene, 1960',r:'Levene, H. (1960). Robust tests for equality of variances. In I. Olkin (Ed.), <em>Contributions to probability and statistics</em> (pp. 278–292). Stanford University Press.'},
-  krejcie:{t:'Krejcie & Morgan, 1970',r:'Krejcie, R. V., & Morgan, D. W. (1970). Determining sample size for research activities. <em>Educational and Psychological Measurement, 30</em>(3), 607–610.'},
+  krejcie:{t:'Krejcie & Morgan, 1970',r:'Krejcie, R. V., & Morgan, D. W. (1970). Determining sample size for research activities. <em>Educational and Psychological Measurement, 30</em>(3), 607–610. https://doi.org/10.1177/001316447003000308'},
   yamane:{t:'Yamane, 1967',r:'Yamane, T. (1967). <em>Statistics: An introductory analysis</em> (2nd ed.). Harper &amp; Row.'},
   cochran:{t:'Cochran, 1977',r:'Cochran, W. G. (1977). <em>Sampling techniques</em> (3rd ed.). John Wiley &amp; Sons.'},
   kish:{t:'Kish, 1965',r:'Kish, L. (1965). <em>Survey sampling</em>. John Wiley &amp; Sons.'},
   shadish:{t:'Shadish et al., 2002',r:'Shadish, W. R., Cook, T. D., & Campbell, D. T. (2002). <em>Experimental and quasi-experimental designs for generalized causal inference</em>. Houghton Mifflin.'},
-  guenther:{t:'Guenther, 1981',r:'Guenther, W. C. (1981). Sample size formulas for normal theory t tests. <em>The American Statistician, 35</em>(4), 243–244.'},
+  guenther:{t:'Guenther, 1981',r:'Guenther, W. C. (1981). Sample size formulas for normal theory t tests. <em>The American Statistician, 35</em>(4), 243–244. https://doi.org/10.1080/00031305.1981.10479363'},
   tabachnick:{t:'Tabachnick & Fidell, 2019',r:'Tabachnick, B. G., & Fidell, L. S. (2019). <em>Using multivariate statistics</em> (7th ed.). Pearson.'},
   hair:{t:'Hair et al., 2019',r:'Hair, J. F., Black, W. C., Babin, B. J., & Anderson, R. E. (2019). <em>Multivariate data analysis</em> (8th ed.). Cengage Learning.'},
   kline:{t:'Kline, 2016',r:'Kline, R. B. (2016). <em>Principles and practice of structural equation modeling</em> (4th ed.). Guilford Press.'},
   green:{t:'Green, 1991',r:'Green, S. B. (1991). How many subjects does it take to do a regression analysis? <em>Multivariate Behavioral Research, 26</em>(3), 499–510. https://doi.org/10.1207/s15327906mbr2603_7'},
-  hotelling:{t:'Hotelling, 1931',r:'Hotelling, H. (1931). The generalization of Student’s ratio. <em>The Annals of Mathematical Statistics, 2</em>(3), 360–378.'},
-  mardia:{t:'Mardia, 1970',r:'Mardia, K. V. (1970). Measures of multivariate skewness and kurtosis with applications. <em>Biometrika, 57</em>(3), 519–530.'},
-  boxm:{t:'Box, 1949',r:'Box, G. E. P. (1949). A general distribution theory for a class of likelihood criteria. <em>Biometrika, 36</em>(3/4), 317–346.'},
+  hotelling:{t:'Hotelling, 1931',r:'Hotelling, H. (1931). The generalization of Student’s ratio. <em>The Annals of Mathematical Statistics, 2</em>(3), 360–378. https://doi.org/10.1214/aoms/1177732979'},
+  mardia:{t:'Mardia, 1970',r:'Mardia, K. V. (1970). Measures of multivariate skewness and kurtosis with applications. <em>Biometrika, 57</em>(3), 519–530. https://doi.org/10.1093/biomet/57.3.519'},
+  boxm:{t:'Box, 1949',r:'Box, G. E. P. (1949). A general distribution theory for a class of likelihood criteria. <em>Biometrika, 36</em>(3/4), 317–346. https://doi.org/10.1093/biomet/36.3-4.317'},
   hu:{t:'Hu & Bentler, 1999',r:'Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. <em>Structural Equation Modeling, 6</em>(1), 1–55. https://doi.org/10.1080/10705519909540118'},
   preacher:{t:'Preacher & Hayes, 2008',r:'Preacher, K. J., & Hayes, A. F. (2008). Asymptotic and resampling strategies for assessing and comparing indirect effects in multiple mediator models. <em>Behavior Research Methods, 40</em>(3), 879–891. https://doi.org/10.3758/BRM.40.3.879'},
   webster:{t:'Webster & Watson, 2002',r:'Webster, J., & Watson, R. T. (2002). Analyzing the past to prepare for the future: Writing a literature review. <em>MIS Quarterly, 26</em>(2), xiii–xxiii.'},
@@ -2162,7 +2214,7 @@ const REFS={
   pdpa:{t:'พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562, 2562',r:'พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562. (2562, 27 พฤษภาคม). <em>ราชกิจจานุเบกษา</em>. เล่ม 136 ตอนที่ 69 ก. หน้า 52–95.'},
   fercit:{t:'ชมรมจริยธรรมการวิจัยในคนในประเทศไทย, 2550',r:'ชมรมจริยธรรมการวิจัยในคนในประเทศไทย. (2550). <em>แนวทางจริยธรรมการทำวิจัยในคนในประเทศไทย พ.ศ. 2550</em>. ชมรมจริยธรรมการวิจัยในคนในประเทศไทย.'},
   nrct:{t:'สำนักงานคณะกรรมการวิจัยแห่งชาติ, 2541',r:'สำนักงานคณะกรรมการวิจัยแห่งชาติ. (2541). <em>จรรยาบรรณนักวิจัยและแนวทางปฏิบัติ</em>. สำนักงานคณะกรรมการวิจัยแห่งชาติ.'},
-  kr:{t:'Kuder & Richardson, 1937',r:'Kuder, G. F., & Richardson, M. W. (1937). The theory of the estimation of test reliability. <em>Psychometrika, 2</em>(3), 151–160.'}};
+  kr:{t:'Kuder & Richardson, 1937',r:'Kuder, G. F., & Richardson, M. W. (1937). The theory of the estimation of test reliability. <em>Psychometrika, 2</em>(3), 151–160. https://doi.org/10.1007/BF02288391'}};
 [...RD_DESIGNS,...ID_MODELS,...SD_MODELS].forEach(m=>{if(m.ref)REFS['m_'+m.id]={t:m.cite,r:m.ref};});
 
 const ROLE={
@@ -2411,7 +2463,7 @@ function xdTexts(xd,dir,v){
     rq:`กลุ่มที่เรียนด้วย${v.inn}มี${v.goal}หลังเรียน${hi}กลุ่มที่ได้รับ${v.ctrl}หรือไม่`,
     hyp:`กลุ่มทดลองมี${v.goal}หลังเรียน${hi}กลุ่มควบคุม${adj} ${sig}`};
 }
-function checkCon(pid,iid,tid,sdId,xd,goals=[]){
+function checkCon(pid,iid,tid,sdId,xd,goals=[],dId=''){
   const P={high:97,medium:72,review:85},L={high:'สอดคล้องสูง',medium:'ควรทบทวน',review:'ผู้วิจัยพิจารณา'};
   let c1='review',c2='review',c3='review';
   if(pid!=='other'&&iid!=='other'){const pi=PROBS.find(p=>p.id===pid),ii=INNS.find(i=>i.id===iid);c1=(ii.sf.includes(pi.tp)||ii.sf.includes(pid))?'high':'medium';}
@@ -2419,13 +2471,16 @@ function checkCon(pid,iid,tid,sdId,xd,goals=[]){
   if(iid!=='other'){const sw=INNS.find(i=>i.id===iid).sw;c3=(sw===(sdId!=='none'))?'high':'medium';}
   const c4=xd.grp==='pre'?'medium':'high';
   const c5=!PROB_GOAL[pid]?'review':goals.includes(PROB_GOAL[pid])?'high':'medium';
-  const s=Math.round(P[c1]*.35+P[c5]*.1+P[c2]*.2+P[c3]*.1+P[c4]*.1+P.high*.15),lv=s>=85?'high':'medium';
+  /* the R&D design must be feasible with the experimental design (a longitudinal design needs repeated measurement) */
+  const c6=dId==='longi'&&xd.id!=='timeseries'?'medium':'high';
+  const s=Math.round(P[c1]*.35+P[c5]*.1+P[c2]*.2+P[c3]*.1+P[c4]*.1+P[c6]*.15),lv=s>=85?'high':'medium';
   const items=[
     {k:'ปัญหา ↔ นวัตกรรม',en:'Problem–Intervention',v:c1},
     {k:'ปัญหา ↔ ตัวแปรตาม',en:'Problem–Dependent Variable',v:c5},
     {k:'นวัตกรรม ↔ กรอบแนวคิด',en:'Intervention–Framework',v:c2},
     {k:'นวัตกรรม ↔ รูปแบบการพัฒนาระบบ',en:'Intervention–SD Model',v:c3},
     {k:'แบบแผนการทดลอง ↔ ความตรงภายใน',en:`Experimental Design–Internal Validity (${vCount(xd)}/8)`,v:c4},
+    {k:'แบบแผน R&D ↔ แบบแผนการทดลอง',en:'R&D Design–Experimental Design',v:c6},
     {k:'แบบแผน R&D ↔ วัตถุประสงค์',en:'Design–Objectives',v:'high'}].map(x=>({...x,t:L[x.v]}));
   const m=lv==='high'?'องค์ประกอบของการวิจัยและระเบียบวิธีมีความสอดคล้องกันในระดับสูง สามารถพัฒนาเป็นเค้าโครงการวิจัยได้':'บางองค์ประกอบมีความสอดคล้องปานกลาง ควรทบทวนเหตุผลเชิงทฤษฎี หรือความเหมาะสมของรูปแบบการพัฒนาระบบกับประเภทนวัตกรรม';
   return{s,lv,m,items};
@@ -2452,7 +2507,7 @@ function generate(){
     const en=(keys,fn)=>keys.every(k=>E[k])?fn():null;
     const xd=EXP_DESIGNS.find(x=>x.id===$('expDesign').value),dir=$('hypDir').value;
     const ctrl=esc($('ctrlCond').value.trim()||'การจัดการเรียนรู้แบบปกติ');
-    const con=checkCon(pid,iid,tid,sdmRaw.id,xd,goalsRaw);
+    const con=checkCon(pid,iid,tid,sdmRaw.id,xd,goalsRaw,design.id);
     const XT=xdTexts(xd,dir,{inn,goal,lvP,ctrl});
     const titles=[
       {th:`การพัฒนา${inn}ตามแนวคิด${theo} เพื่อแก้ปัญหา${prob} สำหรับ${lvP}`,type:'การวิจัยและพัฒนา · Research and Development',
@@ -2672,7 +2727,7 @@ function xdAnalysis(r){if(r.MV.ms)return mvAnalysis(r);const S=r.S,tail=S.t?` �
   if(S.sph)asm.push("ความเป็นทรงกลม (Sphericity; Mauchly's Test)");
   return `<ol>
     <li>วิเคราะห์ค่าสถิติพื้นฐาน ได้แก่ ค่าเฉลี่ย (x̄) และส่วนเบี่ยงเบนมาตรฐาน (S.D.)${r.xd.ctrl?' ของแต่ละกลุ่ม':''}</li>
-    <li>ตรวจสอบข้อตกลงเบื้องต้น ได้แก่ ${asm.join(' ')}${S.alt?` หากข้อมูลไม่เป็นไปตามข้อตกลงเบื้องต้นจะใช้ ${S.alt} แทน`:''}</li>
+    <li>ตรวจสอบข้อตกลงเบื้องต้น ได้แก่ ${asm.join(' ')}${S.alt?` หากข้อมูลไม่เป็นไปตามข้อตกลงเบื้องต้นจะใช้ ${S.alt} (${cite(ALT_REF[S.alt])}) แทน`:''}</li>
     <li>ทดสอบสมมติฐานด้วย${S.full}${r.MV.k>1?` แยกสำหรับตัวแปรตามแต่ละตัว (${r.MV.k} ตัว) โดยปรับระดับนัยสำคัญด้วยวิธีของ Bonferroni เป็น α = .05/${r.MV.k} = ${fmtA(r.MV.alpha)} เพื่อควบคุมความคลาดเคลื่อนประเภทที่ 1 โดยรวม (Familywise Error Rate)`:' ที่ระดับนัยสำคัญทางสถิติ .05'}${tail}</li>
     <li>รายงานขนาดอิทธิพล (Effect Size) ด้วย ${S.es} และแปลความหมายตามเกณฑ์ของ${cite('cohen')}</li>
   </ol>
@@ -2988,7 +3043,7 @@ function earlyTestSteps(X,pre){return LI([
   pre?'ใช้แบบทดสอบฉบับเดียวกันก่อนและหลังการทดลองโดยสลับลำดับข้อและตำแหน่งภาพ':'',
   'จัดทำแบบทดสอบฉบับสมบูรณ์พร้อมภาพ คู่มือการทดสอบ และเกณฑ์การให้คะแนน']);}
 function instrSection(r,X,C){
-  const inn=r.inn,EF=r.EF,has=id=>effHas(r,id),pre=r.xd.pre||EF.pre,early=r.lvId==='early',SF=SATF(r);
+  const inn=r.inn,EF=r.EF,has=id=>effHas(r,id),pre=r.xd.pre||EF.pre,early=r.lvId==='early',SF=SATF(r),useCVI=has('nieveen')||has('cvi');
   const items=[],rows=[];
   const add=(name,phase,steps,q,crit)=>{items.push([name,steps]);rows.push([name,phase,q,crit]);};
   const lk='IOC; r<sub>it</sub>; Cronbach’s α',lkc='IOC ≥ 0.50; r<sub>it</sub> ≥ 0.30; α ≥ 0.70';
@@ -3011,8 +3066,8 @@ function instrSection(r,X,C){
     `ออกแบบองค์ประกอบของ${inn} ได้แก่ หลักการ วัตถุประสงค์ เนื้อหา กิจกรรมการเรียนรู้ สื่อ และการวัดและประเมินผล ตามขั้นตอน${devLabel(r)}`,
     early?`เขียนแผนการจัดประสบการณ์ จำนวน..... แผน (..... สัปดาห์) แต่ละแผนประกอบด้วย จุดประสงค์การเรียนรู้ สาระที่ควรเรียนรู้ ประสบการณ์สำคัญ กิจกรรมประจำวันตาม 6 กิจกรรมหลัก (เคลื่อนไหวและจังหวะ เสริมประสบการณ์ ศิลปะสร้างสรรค์ เล่นตามมุม เล่นกลางแจ้ง และเกมการศึกษา) ที่บูรณาการแนวคิด${r.theo} สื่อและแหล่งเรียนรู้ และการประเมินพัฒนาการด้วยการสังเกต (${cite('moe_ec')})`:`เขียนแผนการจัดการเรียนรู้ จำนวน..... แผน รวม..... ชั่วโมง แต่ละแผนประกอบด้วย สาระสำคัญ ตัวชี้วัด/จุดประสงค์การเรียนรู้ สาระการเรียนรู้ กิจกรรมการเรียนรู้ตามขั้นตอนของแนวคิด${r.theo} สื่อและแหล่งเรียนรู้ และการวัดและประเมินผล`,
     'เสนออาจารย์ที่ปรึกษาตรวจสอบความถูกต้องและความสอดคล้องขององค์ประกอบ แล้วปรับปรุง',
-    `เสนอผู้เชี่ยวชาญ 5 ท่าน ประเมิน${has('nieveen')?'ความตรง (Validity) ':'ความเหมาะสม'}ด้วยแบบประเมินมาตราส่วนประมาณค่า 5 ระดับ ตัดสินว่าผ่านเกณฑ์เมื่อมีค่าเฉลี่ย (x̄) ตั้งแต่ 3.51 ขึ้นไป และส่วนเบี่ยงเบนมาตรฐาน (S.D.) ไม่เกิน 1.00 ซึ่งแสดงถึงความสอดคล้องของความคิดเห็นผู้เชี่ยวชาญ${has('nieveen')?' และมีดัชนีความตรงเชิงเนื้อหา (CVI) ไม่ต่ำกว่า 0.80':''}`,
-    `ปรับปรุงตามข้อเสนอแนะ แล้วนำไปทดลองหาประสิทธิภาพตามขั้นตอนในระยะการพัฒนานวัตกรรม`]),has('nieveen')?'x̄, S.D.; CVI':'x̄, S.D.',has('nieveen')?'x̄ ≥ 3.51; S.D. ≤ 1.00; CVI ≥ 0.80':'x̄ ≥ 3.51; S.D. ≤ 1.00');
+    `เสนอผู้เชี่ยวชาญ 5 ท่าน ประเมิน${has('nieveen')?'ความตรง (Validity) ':'ความเหมาะสม'}ด้วยแบบประเมินมาตราส่วนประมาณค่า 5 ระดับ ตัดสินว่าผ่านเกณฑ์เมื่อมีค่าเฉลี่ย (x̄) ตั้งแต่ 3.51 ขึ้นไป และส่วนเบี่ยงเบนมาตรฐาน (S.D.) ไม่เกิน 1.00 ซึ่งแสดงถึงความสอดคล้องของความคิดเห็นผู้เชี่ยวชาญ${useCVI?` และให้ผู้เชี่ยวชาญประเมินความเกี่ยวข้องของแต่ละองค์ประกอบด้วยมาตรวัด 4 ระดับ เพื่อคำนวณดัชนีความตรงเชิงเนื้อหา โดยกำหนด I-CVI = 1.00 (เนื่องจากมีผู้เชี่ยวชาญ 5 ท่าน) และ S-CVI/Ave ไม่ต่ำกว่า 0.90 (${cite('lynn')}; ${cite('polit')})`:''}`,
+    `ปรับปรุงตามข้อเสนอแนะ แล้วนำไปทดลองหาประสิทธิภาพตามขั้นตอนในระยะการพัฒนานวัตกรรม`]),useCVI?'x̄, S.D.; I-CVI, S-CVI/Ave':'x̄, S.D.',useCVI?'x̄ ≥ 3.51; S.D. ≤ 1.00; I-CVI = 1.00; S-CVI/Ave ≥ 0.90':'x̄ ≥ 3.51; S.D. ≤ 1.00');
   add(`แบบประเมิน${has('nieveen')?'ความตรง':'คุณภาพ'}ของ${inn}สำหรับผู้เชี่ยวชาญ`,'การพัฒนานวัตกรรม',LI([
     `กำหนดประเด็นการประเมินจากองค์ประกอบของ${inn} ได้แก่ ด้านเนื้อหา ด้านกิจกรรมการเรียนรู้ ด้านการออกแบบสื่อ${r.sdm?'และส่วนติดต่อผู้ใช้':''} และด้านการวัดและประเมินผล`,
     `สร้างแบบประเมินมาตราส่วนประมาณค่า 5 ระดับ (${cite('likert')}) พร้อมช่องข้อเสนอแนะในแต่ละด้าน`,
@@ -3157,7 +3212,7 @@ function statSection(r,X,C){
     FM(`ดัชนีจัดลำดับความสำคัญของความต้องการจำเป็นแบบปรับปรุง (PNI<sub>Modified</sub>) (${cite('suwimon')})`,'PNI<sub>Modified</sub> = (I − D) ÷ D',['I แทน ค่าเฉลี่ยของสภาพที่พึงประสงค์ (Importance)','D แทน ค่าเฉลี่ยของสภาพปัจจุบัน (Degree of Success)'])].join('');
   const qual=[
     FM(`ดัชนีความสอดคล้อง (Index of Item–Objective Congruence: IOC) (${cite('rovinelli')})`,'IOC = ΣR ÷ N',['IOC แทน ดัชนีความสอดคล้องระหว่างข้อคำถามกับจุดประสงค์/นิยาม','ΣR แทน ผลรวมคะแนนความคิดเห็นของผู้เชี่ยวชาญ (+1, 0, −1)','N แทน จำนวนผู้เชี่ยวชาญ']),
-    has('nieveen')?FM(`ดัชนีความตรงเชิงเนื้อหา (Content Validity Index: CVI) (${cite('nieveen')})`,'I-CVI = n<sub>(4–5)</sub> ÷ N ; S-CVI/Ave = ΣI-CVI ÷ k',['n<sub>(4–5)</sub> แทน จำนวนผู้เชี่ยวชาญที่ประเมินระดับ 4 หรือ 5','N แทน จำนวนผู้เชี่ยวชาญ; k แทน จำนวนข้อ']):'',
+    has('nieveen')||has('cvi')?FM(`ดัชนีความตรงเชิงเนื้อหา (Content Validity Index: CVI) (${cite('lynn')}; ${cite('polit')})`,'I-CVI = n<sub>(3–4)</sub> ÷ N ; S-CVI/Ave = ΣI-CVI ÷ k',['n<sub>(3–4)</sub> แทน จำนวนผู้เชี่ยวชาญที่ประเมินความเกี่ยวข้องระดับ 3 หรือ 4 (มาตรวัด 4 ระดับ)','N แทน จำนวนผู้เชี่ยวชาญ; k แทน จำนวนข้อ','เกณฑ์: I-CVI = 1.00 เมื่อมีผู้เชี่ยวชาญ 3–5 ท่าน หรือ ≥ 0.78 เมื่อมี 6 ท่านขึ้นไป และ S-CVI/Ave ≥ 0.90']):'',
     X.isAch?FM('ค่าความยากของข้อสอบ (Difficulty Index: p)','p = (H + L) ÷ (n<sub>H</sub> + n<sub>L</sub>)',['p แทน ค่าความยากรายข้อ','H, L แทน จำนวนผู้ตอบถูกในกลุ่มสูงและกลุ่มต่ำ','n<sub>H</sub>, n<sub>L</sub> แทน จำนวนผู้เรียนในกลุ่มสูงและกลุ่มต่ำ (กลุ่มละร้อยละ 27)']):'',
     X.isAch?FM('ค่าอำนาจจำแนกของข้อสอบ (Discrimination Index: r)','r = (H − L) ÷ n',['r แทน ค่าอำนาจจำแนกรายข้อ','n แทน จำนวนผู้เรียนในกลุ่มสูงหรือกลุ่มต่ำ']):'',
     X.isAch&&has('mastery')?FM(`ดัชนีอำนาจจำแนกแบบอิงเกณฑ์ (B-index) (${cite('brennan')})`,'B = (U ÷ n<sub>1</sub>) − (L ÷ n<sub>2</sub>)',['U แทน จำนวนผู้รอบรู้ (ผ่านเกณฑ์) ที่ตอบถูก','L แทน จำนวนผู้ไม่รอบรู้ที่ตอบถูก','n<sub>1</sub>, n<sub>2</sub> แทน จำนวนผู้รอบรู้และผู้ไม่รอบรู้']):'',
@@ -3180,7 +3235,7 @@ function statSection(r,X,C){
   <h4>3. สถิติที่ใช้หาประสิทธิภาพของนวัตกรรม</h4>
   <p class="ind">ผู้วิจัยหาประสิทธิภาพของ${r.inn}ด้วย${thJoin(EF.ms.map(m=>m.name))} ตามสูตรและเกณฑ์ที่แสดงในตารางที่ ${C.effT||'.....'}</p>
   <h4>4. สถิติที่ใช้ทดสอบสมมติฐาน (Inferential Statistics)</h4>
-  <p class="ind">ก่อนทดสอบสมมติฐาน ผู้วิจัยตรวจสอบข้อตกลงเบื้องต้น (Assumption Testing) ได้แก่ ${thJoin(asm)} หากข้อมูลไม่เป็นไปตามข้อตกลงเบื้องต้น${S.alt?` จะใช้สถิตินอนพาราเมตริก ได้แก่ ${S.alt} แทน`:' จะแปลงข้อมูลหรือใช้วิธีการที่ทนทาน (Robust Methods) แทน'} จากนั้นทดสอบสมมติฐานด้วยสถิติต่อไปนี้</p>
+  <p class="ind">ก่อนทดสอบสมมติฐาน ผู้วิจัยตรวจสอบข้อตกลงเบื้องต้น (Assumption Testing) ได้แก่ ${thJoin(asm)} หากข้อมูลไม่เป็นไปตามข้อตกลงเบื้องต้น${S.alt?` จะใช้สถิตินอนพาราเมตริก ได้แก่ ${S.alt} (${cite(ALT_REF[S.alt])}) แทน`:' จะแปลงข้อมูลหรือใช้วิธีการที่ทนทาน (Robust Methods) แทน'} จากนั้นทดสอบสมมติฐานด้วยสถิติต่อไปนี้</p>
   ${r.MV.ms?mvFormulas(r)+`<p class="fi"><b>การวิเคราะห์ติดตามผล (Follow-up)</b> ใช้สถิติต่อไปนี้กับตัวแปรตามแต่ละตัว ที่ระดับนัยสำคัญ α = ${fmtA(r.MV.alpha)} (Bonferroni)</p>`:r.MV.k>1?`<p class="fi">ทดสอบแยกสำหรับตัวแปรตามแต่ละตัว ที่ระดับนัยสำคัญ α = .05/${r.MV.k} = ${fmtA(r.MV.alpha)} (Bonferroni)</p>`:''}
   ${testFormulas(r)}
   ${FM('การทดสอบค่าทีแบบกลุ่มเดียว (t-test for One Sample) เพื่อทดสอบว่าความพึงพอใจของผู้เรียนอยู่ในระดับมาก','t = (x̄ − 3.50) ÷ (S ÷ √n) &nbsp;&nbsp; ; df = n − 1',['x̄ แทน ค่าเฉลี่ยความพึงพอใจ','3.50 แทน ขอบล่างของระดับมาก','S แทน ส่วนเบี่ยงเบนมาตรฐาน; n แทน จำนวนผู้ตอบ'])}
@@ -3895,7 +3950,7 @@ const REF_CATS=[
   ['lit','การทบทวนวรรณกรรมและช่องว่างการวิจัย','Literature Review & Research Gap',['prisma','webster','mullerbloch','robinson']],
   ['meas','การวัดและคุณภาพเครื่องมือ','Measurement & Instrument Quality',['rovinelli','cronbach','kr','likert','anderson','brennan','koo','landis','brislin','lincoln','boonchom','mcdonald','aiken','lynn','polit','hallsmiley']],
   ['eff','การประเมินประสิทธิภาพและประสิทธิผลของนวัตกรรม (8 มิติ)','Multi-Dimensional Innovation Evaluation',['chaiyong','bloom','goodman','hake','hattie','nieveen','tessmer','brooke','bangor','carroll63','paas92','paas93','newell81','fredricks','custers','barnett','kirkpatrick','lewis13','laugwitz','iso9241_11','davis89','fawcett','hanley','cohen60','sokolova','rupp','carroll07','glasgow','weiner','proctor','levin18','phillips','luke','coburn','rogers']],
-  ['stat','สถิติ กลุ่มตัวอย่าง และการวิเคราะห์พหุตัวแปร','Statistics, Sampling & Multivariate Analysis',['cohen','faul','guenther','krejcie','yamane','cochran','kish','shapiro','levene','tabachnick','hair','kline','green','hotelling','mardia','boxm','hu','preacher']],
+  ['stat','สถิติ กลุ่มตัวอย่าง และการวิเคราะห์พหุตัวแปร','Statistics, Sampling & Multivariate Analysis',['cohen','faul','guenther','wilcoxon','mannwhitney','quade','friedman','krejcie','yamane','cochran','kish','shapiro','levene','tabachnick','hair','kline','green','hotelling','mardia','boxm','hu','preacher']],
   ['eth','จริยธรรมและความซื่อตรงทางวิชาการ','Research Ethics & Integrity',['belmont','helsinki','singapore','allea','apaethics','copeai','ostp','kerr','simmons','fair','credit','pdpa','fercit','nrct']],
   ['oth','แหล่งอ้างอิงอื่น','Other Sources',[]]];
 function refCat(k){for(const c of REF_CATS){const [,, ,a,b]=c;if(typeof a==='function'?a(k)||(b||[]).includes(k):a.includes(k))return c[0];}return 'oth';}
@@ -3924,11 +3979,106 @@ function buildEffGuide(){
   $('effGuide').querySelector('tbody').innerHTML=EFF_GROUPS.map(([g,th,en],i)=>{const ms=EFF_METHODS.filter(m=>m.grp===g);
     return `<tr><td>${String(i+1).padStart(2,'0')}</td><td><b>${th}</b><br><i>${en}</i><br>${ms.length} วิธี</td><td>${ms.map(m=>`${m.lb} (${(m.refs||[m.ref]).map(k=>REFS[k].t).join('; ')})`).join(' · ')}</td><td>${EFF_USE[g]}</td></tr>`;}).join('');
 }
+/* ═══ Guide: swim-lane diagrams of the system workflow ═══
+   node: [id, lane, column, type, label (\n = line break), detail for the step list]
+   type: s start · e end · t user task · a automated by the system · d decision
+   edge: [from, to, label] — forward edges route right/down, a backward edge loops over the lane */
+const SL_LANES=[['ผู้วิจัย','นักศึกษา / ครู','#4f6bd8'],['ระบบ R&D Topic Generator','ประมวลผลในเบราว์เซอร์','#b88a2e'],['อาจารย์ที่ปรึกษา','Advisor','#2f9e6e'],['ผู้เชี่ยวชาญ / คณะกรรมการจริยธรรม','Experts / IRB','#8a63d2']];
+const SL_FLOWS=[
+ {id:'build',icon:'file-plus-2',tab:'สร้างเค้าโครง',title:'สร้างเค้าโครงการวิจัย — จากการกรอกข้อมูลถึงการเลือกชื่อเรื่อง',
+  nodes:[['s',0,0,'s','เปิดระบบ\nเลือกธีมสถาบัน','เปิดระบบบนเบราว์เซอร์ เลือกสีสถาบันและโหมดสว่าง/มืดจากปุ่มธีมระบบ'],
+   ['f1',0,1,'t','กรอกข้อ 1–6\nตัวแปรการวิจัย','เลือกกลุ่มเป้าหมาย บริบท/รายวิชา ปัญหา นวัตกรรม แนวคิดทฤษฎี และตัวแปรตาม'],
+   ['a1',1,1,'a','เสนอแนวคิด/ทฤษฎี\nและตัวแปรตามตามปัญหา','ระบบเสนอแนวคิดที่สอดคล้องกับนวัตกรรม เปลี่ยนตัวแปรตามตามปัญหาการวิจัย และเปลี่ยนรายการข้อ 2 เป็นประสบการณ์สำคัญเมื่อเลือกปฐมวัย'],
+   ['f2',0,2,'t','เลือกระเบียบวิธี\nข้อ 7–9 (R&D, ID, SD)','เลือกแบบแผนการวิจัยและพัฒนา รูปแบบการออกแบบการเรียนการสอน และรูปแบบการพัฒนาระบบ'],
+   ['a2',1,2,'a','ล็อก SD (ไม่ใช่ซอฟต์แวร์)\nสังเคราะห์ขั้นตอน ID+SD','ระบบล็อกข้อ 9 เมื่อนวัตกรรมไม่ใช่ซอฟต์แวร์ และแสดงขั้นตอนการพัฒนาที่สังเคราะห์จาก ID และ SD'],
+   ['f3',0,3,'t','ออกแบบการทดลอง\nและกลุ่มตัวอย่าง (10–16)','เลือกแบบแผนการทดลอง ทิศทางสมมติฐาน ขนาดอิทธิพล อำนาจการทดสอบ วิธีสุ่ม และขนาดตัวอย่างการสำรวจ'],
+   ['a3',1,3,'a','Power Analysis\nความตรงภายใน · สถิติ','ระบบคำนวณขนาดกลุ่มตัวอย่าง (ตรงกับ G*Power) แสดงความตรงภายใน 8 ปัจจัย และเลือกสถิติทดสอบตามแบบแผน'],
+   ['f4',0,4,'t','เลือกการประเมิน\nแบบหลายมิติ (ข้อ 17)','เลือกวิธีประเมินประสิทธิภาพและประสิทธิผลจากกรอบ 8 มิติ 40 วิธี'],
+   ['a4',1,4,'a','แนะนำชุดวิธีประเมิน\nตรวจความครอบคลุม ≥ 3 มิติ','ระบบติดป้าย “แนะนำ” ตามแบบแผนที่เลือก และเตือนเมื่อครอบคลุมน้อยกว่า 3 มิติหรือเลือกวิธีไม่เหมาะกับนวัตกรรม'],
+   ['f5',0,5,'t','กด “สร้างเค้าโครง\nการวิจัย”','กดปุ่มเมื่อกรอกข้อ 1–5 ครบ'],
+   ['a5',1,6,'a','ตรวจความสอดคล้อง\n7 เกณฑ์ ถ่วงน้ำหนัก','ระบบตรวจปัญหา–นวัตกรรม ปัญหา–ตัวแปรตาม นวัตกรรม–แนวคิด นวัตกรรม–SD แบบแผน–ความตรงภายใน แบบแผน R&D–แบบแผนการทดลอง และแบบแผน R&D–วัตถุประสงค์'],
+   ['d1',1,7,'d','คะแนน\n≥ 85 ?','ตัดสินระดับความสอดคล้อง: ตั้งแต่ 85 ขึ้นไปถือว่าสอดคล้องสูง'],
+   ['r1',0,7,'t','ทบทวนคู่ตัวแปร\nที่ “ควรทบทวน”','กรณีต่ำกว่า 85 ผู้วิจัยทบทวนคู่ที่ระบบระบุว่าควรทบทวน แล้วสร้างใหม่'],
+   ['a6',1,8,'a','สร้างชื่อเรื่อง 4 แบบ\nวัตถุประสงค์ตามระยะ R&D','ระบบสร้างชื่อเรื่องไทย–อังกฤษ วัตถุประสงค์และคำถามการวิจัยตามระยะของแบบแผน R&D สมมติฐาน และกรอบแนวคิด'],
+   ['e',0,9,'e','เลือกชื่อเรื่อง\nเปิดร่างเค้าโครง','ผู้วิจัยเลือกชื่อเรื่องที่ต้องการแล้วเปิดร่างเค้าโครงฉบับเต็ม']],
+  edges:[['s','f1'],['f1','a1'],['a1','f2'],['f2','a2'],['a2','f3'],['f3','a3'],['a3','f4'],['f4','a4'],['a4','f5'],['f5','a5'],['a5','d1'],['d1','r1','ไม่ใช่'],['d1','a6','ใช่'],['r1','f5','สร้างใหม่'],['a6','e']]},
+ {id:'review',icon:'list-checks',tab:'ตรวจทานและส่งออก',title:'ตรวจทานร่างด้วยเช็กลิสต์ และส่งออกไฟล์ .docx / PDF',
+  nodes:[['s',0,0,'s','เปิดร่าง\nเค้าโครงการวิจัย','เปิดหน้าต่างร่างเค้าโครง (ร่างด้านซ้าย เช็กลิสต์ด้านขวา)'],
+   ['a1',1,1,'a','สร้างบทที่ 1–3 สารบัญ\nบรรณานุกรม ภาคผนวก ก–ข','ระบบสร้างเนื้อหาทั้งเล่มจากข้อมูลชุดเดียว บรรณานุกรมเฉพาะรายการที่อ้างจริง สารบัญ และภาคผนวก'],
+   ['a2',1,2,'a','ทำเครื่องหมายช่องว่าง “.....”\nเป็นสีแดง','ระบบไฮไลต์ช่องว่างที่ผู้วิจัยต้องกรอกเอง และนับจำนวนไว้ในเช็กลิสต์'],
+   ['t1',0,3,'t','ตรวจเช็กลิสต์\nทีละรายการ (≤ 60 รายการ)','ผู้วิจัยตรวจแบบตรวจสอบความครบถ้วน 7 หมวด คลิกรายการเพื่อไปยังตำแหน่งในร่าง'],
+   ['a3',1,3,'a','ไฮไลต์ตำแหน่งในร่าง\nเลื่อนเช็กลิสต์ตามบท','ระบบไฮไลต์ส่วนของร่างที่ตรงกับรายการด้วยสีแดง และเลื่อนเช็กลิสต์ตามบทที่กำลังอ่าน'],
+   ['d1',1,4,'d','ครบทุก\nรายการ?','ปุ่มดาวน์โหลดและพิมพ์จะเปิดเมื่อตรวจครบทุกรายการ'],
+   ['t2',0,4,'t','แก้ไข / กรอกช่องว่าง\nแล้วตรวจซ้ำ','กรณียังไม่ครบ ผู้วิจัยแก้ไขหรือบันทึกสิ่งที่ต้องทำ แล้วกลับไปตรวจรายการที่เหลือ'],
+   ['a4',1,5,'a','เปิดปุ่ม .docx / PDF\nแนบเช็กลิสต์ในภาคผนวก ก','ระบบเปิดปุ่มดาวน์โหลด และใส่สถานะเช็กลิสต์ล่าสุดลงในภาคผนวก ก'],
+   ['t3',0,6,'t','ดาวน์โหลด .docx\nหรือพิมพ์ / PDF','ดาวน์โหลดไฟล์ Word (TH SarabunPSK 16 pt, A4) หรือพิมพ์เป็น PDF จากเบราว์เซอร์'],
+   ['a5',1,6,'a','จัดหน้าแบบวิทยานิพนธ์\nฟิลด์สารบัญ ภาคผนวก ข','ระบบสร้างไฟล์ที่มีเลขหน้าส่วนหน้าอักษรไทย บทที่ 1 เริ่มหน้า 1 สารบัญเป็นฟิลด์ของ Word และหนังสือภาคผนวก ข ตามระเบียบงานสารบรรณ'],
+   ['t4',0,7,'t','เปิดใน Word\nCtrl+A แล้ว F9','เปิดใช้งานการแก้ไข แล้วอัปเดตทั้งตารางเพื่อให้เลขหน้าสารบัญตรงกับหน้าจริง'],
+   ['e',0,8,'e','ได้ร่างเค้าโครง\nพร้อมเสนอ','ได้ไฟล์เค้าโครงการวิจัยฉบับร่างพร้อมเสนออาจารย์ที่ปรึกษา']],
+  edges:[['s','a1'],['a1','a2'],['a2','t1'],['t1','a3'],['a3','d1'],['d1','t2','ไม่'],['t2','t1','ตรวจซ้ำ'],['d1','a4','ครบ'],['a4','t3'],['t3','a5'],['a5','t4'],['t4','e']]},
+ {id:'propose',icon:'stamp',tab:'เสนอโครงการและตรวจเครื่องมือ',title:'เสนออาจารย์ที่ปรึกษา ตรวจคุณภาพเครื่องมือ และขอรับรองจริยธรรม',
+  nodes:[['s',0,0,'s','ส่งเค้าโครงให้\nอาจารย์ที่ปรึกษา','ส่งไฟล์เค้าโครงที่ปรับแก้แล้วให้อาจารย์ที่ปรึกษา'],
+   ['t1',2,1,'t','ตรวจและให้\nข้อเสนอแนะ','อาจารย์ที่ปรึกษาตรวจความถูกต้องและความสอดคล้องของเค้าโครง'],
+   ['d1',2,2,'d','เห็นชอบ?','อาจารย์ที่ปรึกษาตัดสินว่าเค้าโครงพร้อมดำเนินการต่อหรือไม่'],
+   ['r1',0,2,'t','ปรับแก้ในระบบ\nหรือใน Word','กรณียังไม่เห็นชอบ ผู้วิจัยปรับข้อมูลในระบบแล้วสร้างใหม่ หรือแก้ใน Word แล้วส่งใหม่'],
+   ['a1',1,3,'a','เตรียมหนังสือเชิญผู้เชี่ยวชาญ\nและรายการเครื่องมือ','ระบบเตรียมบันทึกข้อความและหนังสือภายนอกพร้อมชื่อเรื่อง วัตถุประสงค์ ด้านความเชี่ยวชาญ และรายการเครื่องมือ'],
+   ['t2',0,4,'t','กรอกเลขที่ ชื่อผู้เชี่ยวชาญ\nเสนอผู้บังคับบัญชาลงนาม','ผู้วิจัยกรอกเลขที่หนังสือ วันที่ และชื่อผู้เชี่ยวชาญ แล้วเสนอผู้บังคับบัญชาลงนาม'],
+   ['t3',3,5,'t','ตรวจเครื่องมือ\nIOC / CVI / ข้อเสนอแนะ','ผู้เชี่ยวชาญ 3–5 ท่านประเมินความสอดคล้องและความตรงเชิงเนื้อหาของเครื่องมือ'],
+   ['t4',0,6,'t','คำนวณ IOC, CVI\nปรับปรุงเครื่องมือ','ผู้วิจัยคำนวณค่าตามสูตรในบทที่ 3 แล้วปรับปรุงเครื่องมือตามเกณฑ์และข้อเสนอแนะ'],
+   ['t5',0,7,'t','ยื่นขอรับรอง\nจริยธรรมการวิจัย','ยื่นเอกสารต่อคณะกรรมการจริยธรรมการวิจัยในมนุษย์ของสถาบัน'],
+   ['d2',3,8,'d','รับรอง?','คณะกรรมการพิจารณาและรับรองโครงการ'],
+   ['r2',0,8,'t','แก้ไขตามมติ\nคณะกรรมการ','กรณีต้องแก้ไข ผู้วิจัยแก้ตามมติแล้วยื่นใหม่'],
+   ['c1',3,9,'t','ออกหนังสือรับรอง\nจริยธรรม (COA)','คณะกรรมการออกหนังสือรับรองโครงการ (Certificate of Approval) พร้อมระยะเวลาการรับรอง'],
+   ['e',0,10,'e','เริ่มเก็บข้อมูล\nตามระยะ R&D','เริ่มดำเนินการวิจัยตามระยะที่กำหนดในบทที่ 3 ภายในระยะเวลาที่ได้รับการรับรอง']],
+  edges:[['s','t1'],['t1','d1'],['d1','r1','ไม่'],['r1','s','ส่งใหม่'],['d1','a1','ใช่'],['a1','t2'],['t2','t3'],['t3','t4'],['t4','t5'],['t5','d2'],['d2','r2','แก้ไข'],['r2','t5','ยื่นใหม่'],['d2','c1','รับรอง'],['c1','e']]}];
+let SL_CUR='build';
+function slEsc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function slSvg(F){
+  /* lanes a workflow does not use are drawn compact; a top margin leaves room for loop-back connectors */
+  const LW=150,CW=184,NW=156,NH=54,DW=108,DH=66,TOP=22,used=new Set(F.nodes.map(n=>n[1])),LHs=SL_LANES.map((_,i)=>used.has(i)?118:54);
+  const LY=LHs.map((_,i)=>TOP+LHs.slice(0,i).reduce((a,b)=>a+b,0)),cols=Math.max(...F.nodes.map(n=>n[2]))+1,W=LW+cols*CW+20,H=TOP+LHs.reduce((a,b)=>a+b,0);
+  const N={};F.nodes.forEach(([id,l,c,t,txt])=>{N[id]={id,l,c,t,txt,x:LW+c*CW+CW/2,y:LY[l]+LHs[l]/2,w:t==='d'?DW:NW,h:t==='d'?DH:t==='s'||t==='e'?46:NH};});
+  const lanes=SL_LANES.map(([th,en,col],i)=>{const y=LY[i],h=LHs[i],full=used.has(i),tl=slWrap(th,16);
+    return `<rect x="0" y="${y}" width="${W}" height="${h}" fill="${col}" fill-opacity="${full?(i%2?.08:.12):.04}"/><rect x="0" y="${y}" width="5" height="${h}" fill="${col}"/>${i?`<line x1="0" x2="${W}" y1="${y}" y2="${y}" class="sl-sep"/>`:''}<text x="${LW/2}" y="${y+h/2+(full?-4:4)}" text-anchor="middle" class="sl-lane${full?'':' sl-lane-off'}" fill="${col}">${tl.map((s,k,a)=>`<tspan x="${LW/2}" dy="${k?15:-(a.length-1)*7.5}">${slEsc(s)}</tspan>`).join('')}</text>${full?`<text x="${LW/2}" y="${y+h/2+(tl.length>1?24:16)}" text-anchor="middle" class="sl-lane-en">${slEsc(en)}</text>`:''}`;}).join('');
+  const edge=([a,b,lb])=>{const A=N[a],B=N[b];let d,lx,ly;
+    /* a decision leaves from its top/bottom tip unless another branch already goes straight up/down */
+    const tip=A.t==='d'&&!F.edges.some(e=>e[0]===a&&N[e[1]].c===A.c);
+    if(B.c>A.c){const x1=A.x+A.w/2,x2=B.x-B.w/2;
+      if(A.l===B.l){d=`M${x1},${A.y} H${x2}`;lx=x1+6;ly=A.y-6;}
+      else{const mx=Math.round((x1+x2)/2),sy=tip?(B.l>A.l?A.y+A.h/2:A.y-A.h/2):A.y;
+        d=tip?`M${A.x},${sy} V${B.y} H${x2}`:`M${x1},${A.y} H${mx} V${B.y} H${x2}`;lx=tip?A.x+6:x1+6;ly=tip?sy+(B.l>A.l?14:-6):A.y-6;}}
+    else if(B.c===A.c){const down=B.l>A.l,y1=down?A.y+A.h/2:A.y-A.h/2,y2=down?B.y-B.h/2:B.y+B.h/2;d=`M${A.x},${y1} V${y2}`;lx=A.x+6;ly=down?y1+14:y1-6;}
+    else{const top=Math.min(A.y-A.h/2,B.y-B.h/2)-16;d=`M${A.x},${A.y-A.h/2} V${top} H${B.x} V${B.y-B.h/2}`;lx=(A.x+B.x)/2-14;ly=top-5;}
+    return `<path d="${d}" class="sl-edge" marker-end="url(#slArr)"/>${lb?`<text x="${lx}" y="${ly}" class="sl-elb">${slEsc(lb)}</text>`:''}`;};
+  const node=n=>{const lines=n.txt.split('\n'),tx=lines.map((s,k)=>`<tspan x="${n.x}" dy="${k?15:-(lines.length-1)*7.5}">${slEsc(s)}</tspan>`).join('');
+    const label=`<text x="${n.x}" y="${n.y+4}" text-anchor="middle" class="sl-txt${n.t==='s'||n.t==='e'?' sl-txt-s':''}">${tx}</text>`;
+    if(n.t==='d')return `<path d="M${n.x},${n.y-n.h/2} L${n.x+n.w/2},${n.y} L${n.x},${n.y+n.h/2} L${n.x-n.w/2},${n.y} Z" class="sl-dec"/>${label}`;
+    if(n.t==='s'||n.t==='e')return `<rect x="${n.x-n.w/2}" y="${n.y-n.h/2}" width="${n.w}" height="${n.h}" rx="${n.h/2}" class="sl-se${n.t==='e'?' sl-end':''}"/>${label}`;
+    const box=`<rect x="${n.x-n.w/2}" y="${n.y-n.h/2}" width="${n.w}" height="${n.h}" rx="9" class="${n.t==='a'?'sl-auto':'sl-task'}" stroke="${n.t==='t'?SL_LANES[n.l][2]:''}"/>`;
+    const badge=n.t==='a'?`<rect x="${n.x+n.w/2-50}" y="${n.y-n.h/2-9}" width="48" height="16" rx="8" class="sl-badge"/><text x="${n.x+n.w/2-26}" y="${n.y-n.h/2+3}" text-anchor="middle" class="sl-badge-t">อัตโนมัติ</text>`:'';
+    return box+label+badge;};
+  return `<svg class="sl-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${slEsc(F.title)}"><defs><marker id="slArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="sl-arr"/></marker></defs>${lanes}<rect x="0" y="0" width="${W}" height="${TOP}" class="sl-topband"/><line x1="${LW}" x2="${LW}" y1="${TOP}" y2="${H}" class="sl-sep"/>${F.edges.map(edge).join('')}${Object.values(N).map(node).join('')}</svg>`;
+}
+function slWrap(s,n){if(s.length<=n)return[s];const w=s.split(/\s+/),out=[];let cur='';w.forEach(x=>{if((cur+' '+x).trim().length>n&&cur){out.push(cur);cur=x;}else cur=(cur+' '+x).trim();});if(cur)out.push(cur);return out;}
+function setSwim(id){
+  SL_CUR=id;const F=SL_FLOWS.find(f=>f.id===id);
+  document.querySelectorAll('#slTabs button').forEach(b=>b.setAttribute('aria-checked',b.dataset.f===id));
+  $('slTitle').innerHTML=`<i data-lucide="${F.icon}"></i><b>${F.title}</b>`;
+  $('slScroll').innerHTML=slSvg(F);$('slScroll').scrollLeft=0;
+  const order=[...F.nodes].sort((a,b)=>a[2]-b[2]||a[1]-b[1]);
+  $('slSteps').innerHTML=order.map(([,l,,t,txt,det])=>`<li><span class="sl-who" style="--c:${SL_LANES[l][2]}">${SL_LANES[l][0]}</span>${t==='a'?'<span class="sl-tag">อัตโนมัติ</span>':t==='d'?'<span class="sl-tag d">ตัดสินใจ</span>':''}<b>${txt.replace(/\n/g,' ')}</b> — ${det}</li>`).join('');
+  lucide.createIcons();
+}
+function buildSwim(){
+  if(!$('slTabs').children.length)$('slTabs').innerHTML=SL_FLOWS.map(f=>`<button type="button" role="radio" data-f="${f.id}" aria-checked="false" onclick="setSwim('${f.id}')"><span class="sl-radio"></span><i data-lucide="${f.icon}"></i>${f.tab}</button>`).join('');
+  setSwim(SL_CUR);
+}
 function setGuideTab(id){
   document.querySelectorAll('.gtabs button').forEach(b=>{const on=b.dataset.g===id;b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'});});
   document.querySelectorAll('.gpanel').forEach(p=>p.classList.toggle('on',p.dataset.g===id));
   if(id==='refs')buildRefList();
   if(id==='fields')buildEffGuide();
+  if(id==='flow')buildSwim();
   document.querySelector('.gbody').scrollTop=0;
 }
 function openManual(tab='start'){$('manualModal').classList.remove('hidden');setGuideTab(typeof tab==='string'?tab:'start');}
@@ -4231,6 +4381,19 @@ async function downloadDocx(){
   }catch(e){console.error(e);toast('สร้างไฟล์ .docx ไม่สำเร็จ','ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วลองอีกครั้ง',true);}
   finally{btn.disabled=false;btn.innerHTML=old;lucide.createIcons();}
 }
+/* Deter casual source copying: no right-click menu outside form fields, and no view-source / developer-tool / save shortcuts.
+   Text selection and Ctrl+C stay available so users can still copy their own proposal text. */
+function guardSource(){
+  let last=0;const warn=()=>{if(Date.now()-last>2500){last=Date.now();toast('ปิดการใช้งานฟังก์ชันนี้','ระบบนี้สงวนสิทธิ์ซอร์สโค้ด · ใช้ปุ่ม “คัดลอก” หรือ “ดาวน์โหลด .docx” เพื่อนำเนื้อหาเค้าโครงไปใช้',true);}};
+  const editable=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]');
+  document.addEventListener('contextmenu',e=>{if(editable(e.target))return;e.preventDefault();warn();});
+  document.addEventListener('keydown',e=>{
+    const k=(e.key||'').toLowerCase(),mod=e.ctrlKey||e.metaKey;
+    const block=k==='f12'||(mod&&(k==='u'||k==='s'))||(mod&&e.shiftKey&&['i','j','c','k'].includes(k))||(e.metaKey&&e.altKey&&['i','j','c','u'].includes(k));
+    if(block){e.preventDefault();e.stopPropagation();warn();}
+  },true);
+  document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault();});
+}
 function hasFont(name){const c=document.createElement('canvas').getContext('2d'),t='กขคงจabcxyz0123';c.font='60px monospace';const a=c.measureText(t).width;c.font=`60px "${name}",monospace`;return c.measureText(t).width!==a;}
 
 /* ═══════════ UTILITIES ═══════════ */
@@ -4253,6 +4416,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',validate);el.addEventListener('change',validate);});
   $('cntRD').textContent=RD_DESIGNS.length;$('cntID').textContent=ID_MODELS.length;$('cntSD').textContent=SD_MODELS.length-1;$('cntTheo').textContent=THEOS.length-1;
   $('cyYear').textContent=new Date().getFullYear();
+  guardSource();
   if(hasFont('TH SarabunPSK'))document.documentElement.classList.add('psk');
   updateMethodHints();validate();lucide.createIcons();
 });
