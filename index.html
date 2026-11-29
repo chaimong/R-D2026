@@ -371,6 +371,33 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:p
 .gcard{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--surface-2);font-size:.84rem;line-height:1.6}
 .gcard b{display:block;color:var(--ink);margin-bottom:4px}.gcard span{color:var(--ink-2)}
 .grefs p{font-size:.84rem;line-height:1.6;color:var(--ink-2);padding-left:2.2em;text-indent:-2.2em;margin:0 0 8px}
+/* Usage statistics panel (validated categorical slots 1–2: blue / orange, stepped per mode) */
+:root{--st-1:#2a78d6;--st-2:#eb6834}
+html.dark{--st-1:#3987e5;--st-2:#d95926}
+.st-panel{position:relative}
+.st-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.st-range{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.st-range button{border:0;background:none;font:inherit;font-size:.74rem;padding:4px 10px;color:var(--muted);cursor:pointer}
+.st-range button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600}
+.st-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.st-kpi div{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}
+.st-kpi b{font-family:var(--serif);font-size:1.35rem;line-height:1.1;color:var(--ink)}
+.st-kpi span{font-size:.72rem;color:var(--muted)}
+.st-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--ink-2);margin:0 0 4px}
+.st-legend span,.st-tip span{display:inline-flex;align-items:center;gap:6px}
+.st-legend i,.st-tip i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.st-chart svg{display:block;width:100%;height:auto}
+.st-grid{stroke:var(--rule);stroke-width:1}.st-base{stroke:var(--muted);stroke-width:1}
+.st-ax{font-size:10.5px;fill:var(--muted)}
+.st-b1{fill:var(--st-1)}.st-b2{fill:var(--st-2)}
+.st-hit{fill:transparent;cursor:crosshair}.st-hit.on{fill:var(--ink);fill-opacity:.06}
+.st-empty{margin:0;padding:26px 8px;text-align:center;font-size:.82rem;color:var(--muted);border:1px dashed var(--rule);border-radius:10px}
+.st-tip{position:absolute;z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:2px;font-size:.74rem;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;box-shadow:0 6px 18px rgba(0,0,0,.14);white-space:nowrap}
+.st-tip small{color:var(--muted)}
+.st-table{margin-top:8px;font-size:.78rem}.st-table summary{cursor:pointer;color:var(--muted)}
+.st-table .gtable{min-width:0;margin-top:6px}
+.st-foot{display:inline-flex;align-items:center;gap:5px}.st-foot svg{width:14px;height:14px}
+.st-tip[hidden],.st-foot[hidden],.st-panel[hidden]{display:none!important}
 /* Guide: swim-lane workflow */
 .sl-head{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
 .sl-head b{display:block;font-size:1.02rem}.sl-head span{font-size:.8rem;color:var(--muted)}
@@ -900,6 +927,23 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
         <div><b id="cntTheo">8</b><span>แนวคิด/ทฤษฎี</span></div>
       </div>
     </section>
+
+    <section class="panel panel-body st-panel" aria-label="สถิติการใช้งานระบบ">
+      <div class="st-head">
+        <p class="sec-label" style="margin:0">สถิติการใช้งานระบบ · Usage Statistics</p>
+        <div class="st-range" role="group" aria-label="ช่วงเวลา"><button type="button" data-r="d" aria-pressed="true" onclick="setStatRange('d')">30 วัน</button><button type="button" data-r="m" aria-pressed="false" onclick="setStatRange('m')">12 เดือน</button></div>
+      </div>
+      <div class="st-kpi">
+        <div><b id="stVisit">–</b><span>ผู้เข้าชม</span></div>
+        <div><b id="stDown">–</b><span>ดาวน์โหลด .docx</span></div>
+        <div><b id="stPrint">–</b><span>พิมพ์ / PDF</span></div>
+      </div>
+      <div class="st-legend"><span><i style="background:var(--st-1)"></i>ผู้เข้าชม</span><span><i style="background:var(--st-2)"></i>ดาวน์โหลด (.docx + PDF)</span></div>
+      <div class="st-chart" id="stChart"><p class="st-empty">กำลังโหลดสถิติ…</p></div>
+      <div class="st-tip" id="stTip" hidden></div>
+      <details class="st-table"><summary>ดูข้อมูลเป็นตาราง</summary><div id="stTable"></div></details>
+      <p class="hint" id="stNote" style="margin:8px 0 0"></p>
+    </section>
   </div>
 
   <!-- RIGHT: output -->
@@ -981,6 +1025,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
 <footer class="footer">
   <div class="container">
     <span>© 2025–<span id="cyYear">2026</span> พัฒนาโดย <b>ดร.ชัยมงคล ปินะสา</b> · คณะครุศาสตร์ มหาวิทยาลัยราชภัฏเลย</span>
+    <span class="st-foot" id="stFoot" hidden><i data-lucide="eye"></i>ผู้เข้าชม: <b id="stFootV">–</b> · <i data-lucide="download"></i>ดาวน์โหลด: <b id="stFootD">–</b></span>
     <span><a href="#" onclick="openManual('dev');return false">เกี่ยวกับผู้พัฒนา</a> · <a href="#" onclick="openManual('refs');return false">แหล่งอ้างอิง</a> · R&amp;D Topic Generator · เวอร์ชัน 5.3</span>
   </div>
 </footer>
@@ -1008,7 +1053,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
 
       <!-- 1. START -->
       <section class="gpanel" data-g="start">
-        <div class="callout"><b>R&amp;D Topic Generator</b> เป็นระบบช่วยออกแบบหัวข้อและร่างเค้าโครงการวิจัยและพัฒนานวัตกรรมการศึกษา (บทที่ 1–3) โดยเชื่อมโยงปัญหา นวัตกรรม แนวคิดทฤษฎี ระเบียบวิธีการพัฒนา แบบแผนการทดลอง กลุ่มตัวอย่าง และสถิติให้สอดคล้องกันทั้งเล่ม ทำงานด้วยกฎเชิงเนื้อหา (Rule-based) บนเบราว์เซอร์ทั้งหมด ไม่ส่งข้อมูลของผู้ใช้ออกไปภายนอก</div>
+        <div class="callout"><b>R&amp;D Topic Generator</b> เป็นระบบช่วยออกแบบหัวข้อและร่างเค้าโครงการวิจัยและพัฒนานวัตกรรมการศึกษา (บทที่ 1–3) โดยเชื่อมโยงปัญหา นวัตกรรม แนวคิดทฤษฎี ระเบียบวิธีการพัฒนา แบบแผนการทดลอง กลุ่มตัวอย่าง และสถิติให้สอดคล้องกันทั้งเล่ม ทำงานด้วยกฎเชิงเนื้อหา (Rule-based) บนเบราว์เซอร์ทั้งหมด ไม่ส่งข้อมูลการวิจัยของผู้ใช้ออกไปภายนอก (ยกเว้นการนับจำนวนผู้เข้าชมและการดาวน์โหลดแบบไม่ระบุตัวตน)</div>
         <h4 class="gh">ขั้นตอนการใช้งาน 8 ขั้น</h4>
         <ol class="gsteps">
           <li><b>กำหนดตัวแปรการวิจัย (ข้อ 1–6)</b> เลือกกลุ่มเป้าหมาย บริบท/รายวิชา ปัญหา และนวัตกรรม ระบบเสนอแนวคิด/ทฤษฎีที่สอดคล้องให้อัตโนมัติ (ปรับได้) ตัวแปรตามตัวแรกเปลี่ยนตามปัญหาการวิจัย และเพิ่มได้สูงสุด 4 ตัว หากเลือก <b>ปฐมวัย</b> ข้อ 2 จะเปลี่ยนเป็นประสบการณ์สำคัญและสาระที่ควรเรียนรู้ตามหลักสูตรการศึกษาปฐมวัย พ.ศ. 2560</li>
@@ -1200,8 +1245,17 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div class="gcard"><b>ความครบถ้วนของการอ้างอิง</b><span>ทุกการอ้างในเนื้อหาชี้ไปยังรายการที่มีอยู่ในฐานความรู้ บรรณานุกรมสร้างจากรายการที่อ้างจริงเท่านั้น และแบบแผน/รูปแบบ/วิธีประเมินทุกรายการมีแหล่งอ้างอิงปฐมภูมิ</span></div>
           <div class="gcard"><b>ความถูกต้องของการคำนวณ</b><span>ขนาดตัวอย่างจาก Power Analysis ตรงกับโปรแกรม G*Power ครบ 15/15 กรณีทดสอบ ขนาดตัวอย่าง Krejcie &amp; Morgan ตรงกับตารางต้นฉบับ</span></div>
           <div class="gcard"><b>ไฟล์ .docx</b><span>เปิดใน Microsoft Word ได้โดยไม่ต้องซ่อมไฟล์ ตรวจรูปแบบจากหน้ากระดาษที่ส่งออกจริง (ฟอนต์ การจัดชิดขอบ ตาราง แผนภาพ หน้าแนวนอน)</span></div>
-          <div class="gcard"><b>ความเป็นส่วนตัว</b><span>ประมวลผลบนเครื่องของผู้ใช้ทั้งหมด ไม่มีการส่งข้อมูลการวิจัยไปยังเซิร์ฟเวอร์ใด</span></div>
+          <div class="gcard"><b>ความเป็นส่วนตัว</b><span>ประมวลผลบนเครื่องของผู้ใช้ทั้งหมด ไม่มีการส่งข้อมูลการวิจัยไปยังเซิร์ฟเวอร์ใด ระบบส่งเพียงสัญญาณนับจำนวน (เข้าชม ดาวน์โหลด พิมพ์) ไปยัง Google Sheet ของผู้พัฒนา โดยไม่มีชื่อ ที่อยู่ IP ข้อมูลอุปกรณ์ หรือเนื้อหาเค้าโครง</span></div>
         </div>
+        <h4 class="gh" id="statSetup">สถิติการใช้งานระบบ (สำหรับผู้ดูแลระบบ)</h4>
+        <p class="gp">แผงสถิติในหน้าหลักแสดงจำนวนผู้เข้าชม การดาวน์โหลด .docx และการพิมพ์ / PDF เป็นกราฟรายวัน 30 วันและรายเดือน 12 เดือน ข้อมูลเก็บใน Google Sheet ของผู้ดูแลระบบผ่านไฟล์ <b>Code.gs</b> ที่แนบมากับระบบ ผู้เข้าชมนับ 1 ครั้งต่อเครื่องต่อวัน จึงใกล้เคียงจำนวนผู้ใช้จริงรายวัน (Daily Unique Visitors) และไม่เก็บข้อมูลส่วนบุคคลใด ๆ</p>
+        <ol class="gcheck">
+          <li>สร้าง Google Sheet ใหม่ เช่น “RD Topic Generator – usage”</li>
+          <li>เมนู <b>ส่วนขยาย (Extensions) → Apps Script</b> ลบโค้ดตัวอย่างใน Code.gs แล้ววางโค้ดทั้งหมดจากไฟล์ Code.gs ที่แนบมากับระบบ กดบันทึก จากนั้นเลือกฟังก์ชัน <b>setup</b> แล้วกด <b>เรียกใช้ (Run)</b> และอนุญาตสิทธิ์ เพื่อสร้างแท็บ stats</li>
+          <li><b>ทำให้ใช้งานได้ (Deploy) → การทำให้ใช้งานได้รายการใหม่ → เว็บแอป</b> ตั้งค่า “เรียกใช้ในฐานะ: ฉัน” และ “ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน” แล้วกดทำให้ใช้งานได้และอนุญาตสิทธิ์</li>
+          <li>คัดลอก URL ของเว็บแอป (ลงท้ายด้วย /exec) ไปใส่ในไฟล์ index.html ที่บรรทัด <code>const STATS_URL=''</code></li>
+          <li>เปิดระบบอีกครั้ง ตัวเลขจะเริ่มนับ และแสดงที่แผงสถิติและท้ายหน้า (ข้อมูลดิบดูได้ในแท็บ stats ของ Google Sheet) หากแก้โค้ดภายหลัง ให้ Deploy → Manage deployments → แก้ไข → เวอร์ชันใหม่ โดย URL เดิมยังใช้ได้</li>
+        </ol>
         <h4 class="gh">ข้อจำกัดที่ผู้ใช้ควรทราบ</h4>
         <ul class="glist">
           <li>ระบบใช้ <b>กฎและแม่แบบเชิงวิชาการ</b> ไม่ใช่ปัญญาประดิษฐ์เชิงสร้างสรรค์ เนื้อหาจึงเป็น “ร่างโครงสร้าง” ที่ผู้วิจัยต้องเติมเนื้อหาเฉพาะของงานตนเอง</li>
@@ -3837,7 +3891,7 @@ function ckGate(){
   document.body.classList.toggle('ck-locked',!done);
 }
 function ckBlocked(){toast('ยังตรวจเช็กลิสต์ไม่ครบ',`เหลืออีก ${ckStats().n-ckStats().d} รายการ — กรุณาตรวจให้ครบก่อนดาวน์โหลดหรือพิมพ์`,true);openCk();}
-function printDoc(){if(!ckComplete())return ckBlocked();window.print();}
+function printDoc(){if(!ckComplete())return ckBlocked();statHit('print');window.print();}
 function ckMarkSys(){ckAll().filter(i=>i.who==='sys').forEach(i=>CK.done.add(i.id));ckSave();ckRefresh();ckDocRender();toast('ทำเครื่องหมายแล้ว','รายการที่ระบบร่างให้ — โปรดตรวจทานเนื้อหาจริงอีกครั้ง');}
 function ckClear(){CK.done.clear();ckSave();ckRefresh();ckDocRender();}
 /* Appendix in the draft (and therefore in the .docx / print) */
@@ -4377,9 +4431,77 @@ async function downloadDocx(){
     const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
     window._lastDocx=blob;
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`เค้าโครงวิจัย_${title.replace(/[\\/:*?"<>|]/g,'').slice(0,40).trim()}.docx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    statHit('download');
     toast('ดาวน์โหลดไฟล์ .docx แล้ว','เปิดใน Word → กด “เปิดใช้งานการแก้ไข” → Ctrl+A แล้ว F9 (อัปเดตทั้งตาราง) เพื่อให้เลขหน้าสารบัญตรงกับหน้าจริง');
   }catch(e){console.error(e);toast('สร้างไฟล์ .docx ไม่สำเร็จ','ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วลองอีกครั้ง',true);}
   finally{btn.disabled=false;btn.innerHTML=old;lucide.createIcons();}
+}
+/* ═══ Usage statistics (Google Sheet via Apps Script, see Code.gs) ═══
+   Only anonymous daily counts are sent: one "visit" per browser per day, each .docx download, each print/PDF.
+   Paste the Web app URL (…/exec) here after deploying Code.gs; leave empty to disable counting. */
+const STATS_URL='https://script.google.com/macros/s/AKfycbwjGw3IQUggPWnxFCFYyu7-DuyP1Vfe4rZMSOjEzQPgZWcCycNuLbgk3MdZROdyUwEn/exec';
+let STAT=null,STAT_R='d';
+const localDay=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+/* served by the Apps Script web app itself → call the server function directly; otherwise use the /exec URL */
+const GSR=()=>typeof google!=='undefined'&&google.script&&google.script.run;
+async function statCall(q){if(!STATS_URL&&!GSR())return null;try{let j;
+  if(GSR()){const ps=new URLSearchParams(q);j=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).rdtgStat(ps.get('a'),ps.get('t')));}
+  else{const r=await fetch(`${STATS_URL}?${q}`,{cache:'no-store'});if(!r.ok)throw 0;j=await r.json();}
+  if(!j||!j.total)throw 0;STAT=j;renderStats();return j;}catch(e){if(!STAT)renderStats('error');return null;}}
+/* counts that could not be delivered (offline, script error) wait in this browser and are re-sent on the next visit */
+const statQ={get(){try{return JSON.parse(localStorage.getItem('rdq')||'[]');}catch(e){return[];}},set(a){try{localStorage.setItem('rdq',JSON.stringify(a.slice(-50)));}catch(e){}}};
+async function statHit(t){const j=await statCall(`a=hit&t=${t}`);if(!j)statQ.set([...statQ.get(),t]);return j;}
+async function statLoad(){
+  if(!STATS_URL&&!GSR())return renderStats('off');
+  let seen=false;try{seen=localStorage.getItem('rdv')===localDay();}catch(e){}
+  /* a visit is marked as counted only after the sheet confirms it, so a failed attempt is tried again next time */
+  if(!seen){const j=await statCall('a=hit&t=visit');if(j){try{localStorage.setItem('rdv',localDay());}catch(e){}}}
+  else await statCall('a=get');
+  const q=statQ.get();if(q.length&&STAT){statQ.set([]);for(let i=0;i<q.length;i++){if(!await statCall(`a=hit&t=${q[i]}`)){statQ.set([...q.slice(i),...statQ.get()]);break;}}}
+}
+function setStatRange(r){STAT_R=r;document.querySelectorAll('.st-range button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));renderStats();}
+const TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+/* periods with gaps filled: last 30 days, or last 12 months */
+function statSeries(){
+  const out=[],now=new Date();
+  if(STAT_R==='d'){const by={};(STAT.days||[]).forEach(x=>by[x.d]=x);
+    for(let i=29;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,x=by[k]||{};
+      out.push({k,lb:`${d.getDate()} ${TH_MON[d.getMonth()]}`,short:String(d.getDate()),v:x.visit||0,dl:(x.download||0)+(x.print||0),docx:x.download||0,pr:x.print||0});}}
+  else{const by={};(STAT.months||[]).forEach(x=>by[x.m]=x);
+    for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,x=by[k]||{};
+      out.push({k,lb:`${TH_MON[d.getMonth()]} ${d.getFullYear()+543}`,short:TH_MON[d.getMonth()],v:x.visit||0,dl:(x.download||0)+(x.print||0),docx:x.download||0,pr:x.print||0});}}
+  return out;
+}
+const fmtN=n=>Number(n).toLocaleString('th-TH');
+function renderStats(state){
+  const ch=$('stChart'),note=$('stNote');if(!ch)return;
+  /* hide the whole panel until the administrator connects a Google Sheet */
+  document.querySelector('.st-panel').hidden=state==='off';
+  if(state==='off'||state==='error'||!STAT){
+    ch.innerHTML=`<p class="st-empty">${state==='off'?'ยังไม่ได้เชื่อมต่อที่เก็บสถิติ (Google Sheet)':'ไม่สามารถโหลดสถิติได้ในขณะนี้'}</p>`;
+    note.innerHTML=state==='off'?'ผู้ดูแลระบบตั้งค่าได้ตามขั้นตอนใน <a href="#" onclick="openManual(\'trust\');return false">คู่มือ → ความน่าเชื่อถือ → สถิติการใช้งาน</a>':'';
+    $('stTable').innerHTML='';$('stFoot').hidden=true;return;}
+  const T=STAT.total||{};$('stVisit').textContent=fmtN(T.visit||0);$('stDown').textContent=fmtN(T.download||0);$('stPrint').textContent=fmtN(T.print||0);
+  $('stFootV').textContent=fmtN(T.visit||0);$('stFootD').textContent=fmtN((T.download||0)+(T.print||0));$('stFoot').hidden=false;
+  const S=statSeries(),W=620,H=210,L=34,R=8,TP=10,B=26,pw=W-L-R,ph=H-TP-B,n=S.length,slot=pw/n;
+  const max=Math.max(1,...S.map(s=>Math.max(s.v,s.dl))),step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000].find(x=>max/x<=4)||Math.ceil(max/4),top=Math.ceil(max/step)*step;
+  const y=v=>TP+ph-(v/top)*ph,bw=Math.max(2,Math.min(14,(slot-6)/2));
+  let grid='';for(let g=0;g<=top;g+=step)grid+=`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" class="st-grid"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end" class="st-ax">${fmtN(g)}</text>`;
+  const every=STAT_R==='d'?5:1;
+  const bar=(x,v,cls)=>{if(!v)return '';const h=Math.max(1,(v/top)*ph),r=Math.min(4,bw/2,h);const y0=TP+ph;
+    return `<path d="M${x},${y0} V${y0-h+r} Q${x},${y0-h} ${x+r},${y0-h} H${x+bw-r} Q${x+bw},${y0-h} ${x+bw},${y0-h+r} V${y0} Z" class="${cls}"/>`;};
+  const bars=S.map((s,i)=>{const cx=L+slot*i+slot/2,x1=cx-bw-1,x2=cx+1;
+    return bar(x1,s.v,'st-b1')+bar(x2,s.dl,'st-b2')+(i%every===0||i===n-1?`<text x="${cx}" y="${H-8}" text-anchor="middle" class="st-ax">${s.short}</text>`:'')+`<rect x="${L+slot*i}" y="${TP}" width="${slot}" height="${ph}" class="st-hit" data-i="${i}"/>`;}).join('');
+  ch.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟผู้เข้าชมและการดาวน์โหลด${STAT_R==='d'?'รายวัน 30 วันล่าสุด':'รายเดือน 12 เดือนล่าสุด'}">${grid}<line x1="${L}" x2="${W-R}" y1="${TP+ph}" y2="${TP+ph}" class="st-base"/>${bars}</svg>`;
+  const tip=$('stTip');
+  ch.querySelectorAll('.st-hit').forEach(h=>{h.onmouseenter=h.onfocus=()=>{const s=S[+h.dataset.i];ch.querySelectorAll('.st-hit').forEach(z=>z.classList.toggle('on',z===h));
+      tip.innerHTML=`<b>${s.lb}</b><span><i style="background:var(--st-1)"></i>ผู้เข้าชม ${fmtN(s.v)}</span><span><i style="background:var(--st-2)"></i>ดาวน์โหลด ${fmtN(s.dl)} <small>(.docx ${fmtN(s.docx)} · PDF ${fmtN(s.pr)})</small></span>`;
+      tip.hidden=false;const cr=ch.getBoundingClientRect(),hr=h.getBoundingClientRect(),pr=ch.parentNode.getBoundingClientRect();
+      let left=hr.left-pr.left+hr.width/2-tip.offsetWidth/2;left=Math.max(4,Math.min(left,pr.width-tip.offsetWidth-4));tip.style.left=left+'px';tip.style.top=(cr.top-pr.top-tip.offsetHeight-6+20)+'px';};
+    h.onmouseleave=()=>{tip.hidden=true;h.classList.remove('on');};});
+  $('stTable').innerHTML=`<table class="gtable"><thead><tr><th>${STAT_R==='d'?'วันที่':'เดือน'}</th><th>ผู้เข้าชม</th><th>ดาวน์โหลด .docx</th><th>พิมพ์ / PDF</th></tr></thead><tbody>${[...S].reverse().map(s=>`<tr><td>${s.lb}</td><td>${fmtN(s.v)}</td><td>${fmtN(s.docx)}</td><td>${fmtN(s.pr)}</td></tr>`).join('')}</tbody></table>`;
+  const since=STAT.since?new Date(STAT.since):null;
+  note.innerHTML=`นับตั้งแต่ ${since?`${since.getDate()} ${TH_MON[since.getMonth()]} ${since.getFullYear()+543}`:'—'} · ผู้เข้าชมนับ 1 ครั้งต่อเครื่องต่อวัน · ไม่เก็บข้อมูลส่วนบุคคล${STATS_URL?` · <a href="${STATS_URL}?page=stats" target="_blank" rel="noopener">ดูหน้าสถิติฉบับเต็ม</a>`:''}`;
 }
 /* Deter casual source copying: no right-click menu outside form fields, and no view-source / developer-tool / save shortcuts.
    Text selection and Ctrl+C stay available so users can still copy their own proposal text. */
@@ -4416,7 +4538,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',validate);el.addEventListener('change',validate);});
   $('cntRD').textContent=RD_DESIGNS.length;$('cntID').textContent=ID_MODELS.length;$('cntSD').textContent=SD_MODELS.length-1;$('cntTheo').textContent=THEOS.length-1;
   $('cyYear').textContent=new Date().getFullYear();
-  guardSource();
+  guardSource();statLoad();
   if(hasFont('TH SarabunPSK'))document.documentElement.classList.add('psk');
   updateMethodHints();validate();lucide.createIcons();
 });
