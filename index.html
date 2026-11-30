@@ -371,6 +371,16 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:p
 .gcard{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--surface-2);font-size:.84rem;line-height:1.6}
 .gcard b{display:block;color:var(--ink);margin-bottom:4px}.gcard span{color:var(--ink-2)}
 .grefs p{font-size:.84rem;line-height:1.6;color:var(--ink-2);padding-left:2.2em;text-indent:-2.2em;margin:0 0 8px}
+/* Sampling mode toggle: sample vs target group */
+.smp-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.smp-mode button{display:flex;align-items:flex-start;gap:10px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.smp-mode button:hover{border-color:var(--accent)}
+.smp-mode button[aria-checked="true"]{border-color:var(--accent);background:var(--paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+.smp-mode b{display:block;font-size:.9rem}.smp-mode small{display:block;font-size:.72rem;color:var(--muted);line-height:1.4;margin-top:2px}
+.sm-radio{flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center}
+.smp-mode button[aria-checked="true"] .sm-radio{border-color:var(--accent)}
+.smp-mode button[aria-checked="true"] .sm-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+@media (max-width:420px){.smp-mode{grid-template-columns:1fr}}
 /* Usage statistics panel (validated categorical slots 1–2: blue / orange, stepped per mode) */
 :root{--st-1:#2a78d6;--st-2:#eb6834}
 html.dark{--st-1:#3987e5;--st-2:#d95926}
@@ -878,9 +888,20 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
         </div>
         <hr class="divider">
         <p class="form-sub">กลุ่มตัวอย่าง · Sampling</p>
+        <div class="smp-mode" role="radiogroup" aria-label="ลักษณะผู้เข้าร่วมการทดลอง">
+          <button type="button" role="radio" data-m="sample" aria-checked="true" onclick="setSmpMode('sample')"><span class="sm-radio"></span><span><b>กลุ่มตัวอย่าง</b><small>Sample · สุ่มจากประชากร กำหนดขนาดด้วย Power Analysis</small></span></button>
+          <button type="button" role="radio" data-m="target" aria-checked="false" onclick="setSmpMode('target')"><span class="sm-radio"></span><span><b>กลุ่มเป้าหมาย</b><small>Target Group · ผู้เรียนจำนวนไม่มาก ใช้ทั้งกลุ่มโดยไม่สุ่ม</small></span></button>
+        </div>
         <div class="field ok" id="f-pw">
-          <label><span class="fnum">14</span>ขนาดกลุ่มตัวอย่างในการทดลอง<span class="fen">A Priori Power Analysis</span></label>
-          <div class="grid3">
+          <label><span class="fnum">14</span><span id="pwLabel">ขนาดกลุ่มตัวอย่างในการทดลอง</span><span class="fen" id="pwLabelEn">A Priori Power Analysis</span></label>
+          <div id="tgWrap" class="hidden">
+            <div class="grid2">
+              <div><span class="mini">จำนวนผู้เรียนในกลุ่มเป้าหมาย<span id="tgPer"></span></span><input type="number" id="tgN" class="input" min="3" max="200" step="1" value="25" oninput="updateSampling()"></div>
+              <div><span class="mini">ลักษณะกลุ่มเป้าหมาย</span><input type="text" id="tgDesc" class="input" placeholder="เช่น ชั้นมัธยมศึกษาปีที่ 2/3" oninput="updateSampling()"></div>
+            </div>
+            <div class="xd-preview" id="tgPreview"></div>
+          </div>
+          <div class="grid3" id="pwWrap">
             <div><span class="mini">ขนาดอิทธิพล (Effect Size)</span><select id="esLevel" class="input" onchange="updateSampling()"></select></div>
             <div><span class="mini">อำนาจการทดสอบ (1 − β)</span><select id="pwLevel" class="input" onchange="updateSampling()"><option value=".8" selected>.80</option><option value=".9">.90</option><option value=".95">.95</option></select></div>
             <div><span class="mini">เผื่อการสูญหาย (Attrition)</span><select id="attLevel" class="input" onchange="updateSampling()"><option value="0">ไม่เผื่อ</option><option value=".1" selected>10%</option><option value=".15">15%</option><option value=".2">20%</option></select></div>
@@ -889,8 +910,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div class="xd-preview" id="pwPreview"></div>
         </div>
         <div class="field ok" id="f-smp">
-          <label for="smpMethod"><span class="fnum">15</span>วิธีการสุ่มกลุ่มตัวอย่าง<span class="fen">Sampling Technique</span></label>
+          <label for="smpMethod"><span class="fnum">15</span><span id="smpLabel">วิธีการสุ่มกลุ่มตัวอย่าง</span><span class="fen" id="smpLabelEn">Sampling Technique</span></label>
           <select id="smpMethod" class="input" onchange="updateSampling(true)"></select>
+          <select id="tgMethod" class="input hidden" onchange="updateSampling()"></select>
           <div class="hint" id="smpHint"></div>
           <div id="asgWrap" style="margin-top:10px"><span class="mini">วิธีการสุ่มเข้ากลุ่ม (Random Assignment)</span><select id="asgMethod" class="input" onchange="updateSampling()"></select></div>
         </div>
@@ -1107,8 +1129,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
             <tr><td>10–11</td><td>แบบแผนการทดลอง · ทิศทางสมมติฐาน</td><td>8 แบบแผนตาม Campbell &amp; Stanley ควรเลือกแบบแผนที่ควบคุมความตรงภายในได้มากที่สุดตามบริบท</td><td>สมมติฐาน สถิติทดสอบ ตารางความตรงภายใน</td></tr>
             <tr><td>12</td><td>การวิเคราะห์ตัวแปรตามหลายตัว</td><td>MANOVA/MANCOVA/Hotelling’s T² หรือแยกรายตัวแปรด้วย Bonferroni และเลือกวิเคราะห์ความสัมพันธ์ (Regression, Canonical, SEM)</td><td>สถิติพหุตัวแปร วัตถุประสงค์ย่อย 3.2</td></tr>
             <tr><td>13</td><td>สิ่งที่กลุ่มควบคุมได้รับ</td><td>เฉพาะแบบแผนที่มีกลุ่มควบคุม</td><td>วัตถุประสงค์และสมมติฐานเชิงเปรียบเทียบ</td></tr>
-            <tr><td>14</td><td>ขนาดกลุ่มตัวอย่าง</td><td>Power Analysis: ขนาดอิทธิพล อำนาจการทดสอบ และการเผื่อสูญหาย</td><td>ตารางพารามิเตอร์ สูตร ขนาดตัวอย่างในบทที่ 1 และ 3</td></tr>
-            <tr><td>15</td><td>วิธีการสุ่ม</td><td>6 วิธี และวิธีสุ่มเข้ากลุ่ม 3 แบบ (เฉพาะแบบแผนเชิงทดลองแท้)</td><td>ขั้นตอนการสุ่ม Design Effect การกำหนดกลุ่ม</td></tr>
+            <tr><td>14</td><td>กลุ่มตัวอย่าง / กลุ่มเป้าหมาย</td><td>เลือก <b>กลุ่มตัวอย่าง</b> (สุ่มจากประชากร กำหนดขนาดด้วย Power Analysis: ขนาดอิทธิพล อำนาจการทดสอบ และการเผื่อสูญหาย) หรือ <b>กลุ่มเป้าหมาย</b> เมื่อผู้เรียนมีจำนวนไม่มากและใช้ทั้งกลุ่มโดยไม่สุ่ม (กรอกจำนวนจริง)</td><td>ตารางพารามิเตอร์หรือเหตุผลของกลุ่มเป้าหมาย ขอบเขตในบทที่ 1 และบทที่ 3 (กรณี n &lt; 30 ระบุสถิตินอนพาราเมตริกสำรอง)</td></tr>
+            <tr><td>15</td><td>วิธีการสุ่ม / วิธีได้มาซึ่งกลุ่มเป้าหมาย</td><td>กลุ่มตัวอย่าง: 6 วิธี · กลุ่มเป้าหมาย: เจาะจงทั้งห้องเรียน ใช้ประชากรทั้งหมด หรือเจาะจงตามเกณฑ์ และวิธีสุ่มเข้ากลุ่ม 3 แบบ (เฉพาะแบบแผนเชิงทดลองแท้)</td><td>ขั้นตอนการสุ่มหรือการเลือก Design Effect การกำหนดกลุ่ม</td></tr>
             <tr><td>16</td><td>ขนาดตัวอย่างการสำรวจ</td><td>Krejcie &amp; Morgan, Yamane หรือ Cochran พร้อมจำนวนประชากร</td><td>ระยะศึกษาข้อมูลพื้นฐาน</td></tr>
             <tr><td>17</td><td>การประเมินนวัตกรรมแบบหลายมิติ</td><td>กรอบ 8 มิติ 40 วิธี (ดูตารางด้านล่าง) เลือกได้หลายวิธี ควรครอบคลุมอย่างน้อย 3 มิติ ป้าย “แนะนำ” คำนวณจากแบบแผนที่เลือก</td><td>วัตถุประสงค์ข้อ 2 สมมติฐาน นิยามศัพท์ ตารางสูตรและเกณฑ์จำแนกตามมิติ เครื่องมือในบทที่ 3</td></tr>
           </tbody>
@@ -1805,6 +1827,22 @@ function surveyN(id,N){
   return Math.round(3.841*N*.25/(.0025*(N-1)+3.841*.25)); /* rounded as in the published table */
 }
 function defaultSampling(xd){return xd.rand?'simple':'cluster';}
+/* Target group (กลุ่มเป้าหมาย): a small, whole group used without random sampling — no power analysis,
+   results describe that group and are not generalised to a wider population */
+const TG_METHODS=[
+  {id:'intact',lb:'เลือกแบบเจาะจงทั้งห้องเรียน (Purposive Selection of Intact Class)',hint:'ใช้ผู้เรียนทั้งห้องที่ผู้วิจัยสอนหรือรับผิดชอบ เหมาะกับการวิจัยในชั้นเรียน ต้องระบุเหตุผลของการเลือก'},
+  {id:'census',lb:'ใช้ผู้เรียนทั้งหมดของประชากรขนาดเล็ก (Census / Whole Population)',hint:'ประชากรมีจำนวนน้อยจึงศึกษาทุกคนโดยไม่ต้องสุ่ม ผลการวิจัยจึงสะท้อนประชากรกลุ่มนั้นโดยตรง'},
+  {id:'criterion',lb:'เลือกแบบเจาะจงตามเกณฑ์ (Criterion-based Purposive Selection)',hint:'เลือกเฉพาะผู้เรียนที่มีคุณลักษณะตรงตามเกณฑ์คัดเข้า เช่น ผู้เรียนที่มีผลสัมฤทธิ์ต่ำกว่าเกณฑ์'}];
+let SMP_MODE='sample';
+function setSmpMode(m){
+  SMP_MODE=m;const tg=m==='target';
+  document.querySelectorAll('.smp-mode button').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===m));
+  $('tgWrap').classList.toggle('hidden',!tg);$('pwWrap').classList.toggle('hidden',tg);$('pwPreview').classList.toggle('hidden',tg);if(tg)$('esCustomWrap').classList.add('hidden');
+  $('smpMethod').classList.toggle('hidden',tg);$('tgMethod').classList.toggle('hidden',!tg);
+  $('pwLabel').textContent=tg?'จำนวนกลุ่มเป้าหมายในการทดลอง':'ขนาดกลุ่มตัวอย่างในการทดลอง';$('pwLabelEn').textContent=tg?'Target Group Size':'A Priori Power Analysis';
+  $('smpLabel').textContent=tg?'วิธีได้มาซึ่งกลุ่มเป้าหมาย':'วิธีการสุ่มกลุ่มตัวอย่าง';$('smpLabelEn').textContent=tg?'Target Group Selection':'Sampling Technique';
+  updateSampling();
+}
 
 /* ═══ Multiple dependent variables ═══ */
 const GOAL_SUG=['ผลสัมฤทธิ์ทางการเรียน','ทักษะการคิดวิเคราะห์','ทักษะการคิดอย่างมีวิจารณญาณ','ทักษะการแก้ปัญหา','ความคิดสร้างสรรค์','แรงจูงใจในการเรียน','เจตคติต่อการเรียน','ทักษะการทำงานร่วมกัน','ความฉลาดรู้ทางดิจิทัล','การกำกับตนเองในการเรียนรู้','ความเข้าใจมโนทัศน์','ความผูกพันในการเรียน'];
@@ -2403,13 +2441,18 @@ function buildSampling(){
   $('smpMethod').innerHTML=SAMPLING.map(s=>`<option value="${s.id}">${s.lb}</option>`).join('');
   $('asgMethod').innerHTML=ASSIGN.map(s=>`<option value="${s.id}">${s.lb}</option>`).join('');
   $('svyMethod').innerHTML=SURVEY_N.map(s=>`<option value="${s.id}">${s.lb}</option>`).join('');
+  $('tgMethod').innerHTML=TG_METHODS.map(s=>`<option value="${s.id}">${s.lb}</option>`).join('');
 }
 function readSampling(){
   const xd=EXP_DESIGNS.find(x=>x.id===$('expDesign').value),dir=$('hypDir').value,es=$('esLevel').value;
   const d=es==='custom'?parseFloat($('esCustom').value):ES_LEVELS.find(x=>x[0]===es)[2];
   const pw=+$('pwLevel').value,att=+$('attLevel').value,N=parseInt($('svyN').value,10),k=getGoals().length;
   const alpha=k>1&&xd.stat!=='ts'?+(0.05/k).toFixed(4):.05;
-  return{es,d,pw,att,k,P:powerN(xd,dir,d,pw,att,alpha),smp:SAMPLING.find(s=>s.id===$('smpMethod').value),asg:ASSIGN.find(s=>s.id===$('asgMethod').value),
+  const tg=SMP_MODE==='target',g=xd.stat==='anova2'?xd.rows.length:xd.ctrl?xd.rows.length:1,tn=Math.max(1,parseInt($('tgN').value,10)||0);
+  /* in target-group mode P carries the actual group size, so every later sentence and table uses the real n */
+  const P=tg?{tg:true,per:tn,adj:tn,total:tn*g,k:g,att:0}:powerN(xd,dir,d,pw,att,alpha);
+  return{es,d,pw,att,k,P,tg,tgN:tn,tgDesc:$('tgDesc').value.trim(),tgM:TG_METHODS.find(s=>s.id===$('tgMethod').value)||TG_METHODS[0],
+    smp:SAMPLING.find(s=>s.id===$('smpMethod').value),asg:ASSIGN.find(s=>s.id===$('asgMethod').value),
     svy:SURVEY_N.find(s=>s.id===$('svyMethod').value),N:N>0?N:null,sn:surveyN($('svyMethod').value,N)};
 }
 function updateSampling(touched){
@@ -2418,6 +2461,17 @@ function updateSampling(touched){
   $('esCustomWrap').classList.toggle('hidden',$('esLevel').value!=='custom');
   $('asgWrap').classList.toggle('hidden',!xd.rand);
   const M=readSampling(),P=M.P;
+  if(M.tg){
+    const k=P.k,small=M.tgN<30;$('tgPer').textContent=k>1?` (ต่อกลุ่ม × ${k} กลุ่ม)`:'';
+    $('tgPreview').innerHTML=`<div class="kv"><b>จำนวนที่ใช้</b><span><span class="pw-n">${M.tgN}</span> คน${k>1?`ต่อกลุ่ม (รวม ${P.total} คน, ${k} กลุ่ม)`:''} · ไม่ใช้ Power Analysis</span>
+      <b>สถิติ</b><span>${small&&S.alt?`${S.alt} (n < 30) หรือ ${S.short} เมื่อข้อมูลแจกแจงแบบปกติ`:S.short} · รายงานขนาดอิทธิพลควบคู่</span>
+      <b>การสรุปผล</b><span>สรุปเฉพาะกลุ่มเป้าหมาย ไม่สรุปอ้างอิงไปยังประชากร</span></div>`;
+    const sh=$('smpHint'),w=[M.tgM.hint];
+    if(M.tgN<10)w.push('จำนวนน้อยกว่า 10 คน ควรเน้นการวิเคราะห์เชิงพรรณนาและขนาดอิทธิพล');
+    if(xd.rand)w.push('แบบแผนเชิงทดลองแท้ยังต้องสุ่มผู้เรียนเข้ากลุ่ม (Random Assignment) แม้ไม่ได้สุ่มจากประชากร');
+    sh.classList.toggle('warn',M.tgN<10);sh.textContent=w.join(' · ');
+  }
+  else{
   $('pwPreview').innerHTML=!S.n?'แบบแผนอนุกรมเวลาไม่ใช้ Power Analysis แบบทั่วไป ให้กำหนดจำนวนครั้งของการวัดก่อนและหลังการทดลองอย่างน้อยช่วงละ 4 ครั้ง':
     !P?'<span style="color:var(--warn)">กรุณาระบุค่า Cohen’s d ที่มากกว่า 0</span>':
     `<div class="kv"><b>ขนาดที่คำนวณได้</b><span><span class="pw-n">${P.per}</span> คน${P.k>1?'ต่อกลุ่ม':''} → เผื่อสูญหาย <b>${P.adj}</b> คน${P.k>1?`ต่อกลุ่ม (รวม ${P.total} คน, ${P.k} กลุ่ม)`:''}</span>
@@ -2429,11 +2483,14 @@ function updateSampling(touched){
   if(M.smp.id==='cluster'&&P&&P.k>0)w.push(`ตรวจสอบว่าห้องเรียนที่สุ่มได้มีผู้เรียนไม่น้อยกว่า ${P.adj} คน`);
   const sh=$('smpHint');sh.classList.toggle('warn',w.length>0&&(xd.rand&&['cluster','multistage'].includes(M.smp.id)||!M.smp.prob));
   sh.textContent=[M.smp.hint,...w].join(' · ');
+  }
   $('svyHint').innerHTML=M.sn?`ได้ขนาดตัวอย่างอย่างน้อย <b>${M.sn}</b> คน จากประชากร ${M.N.toLocaleString()} คน แล้วสุ่มแบบแบ่งชั้นตามสัดส่วน`:'ระบุจำนวนประชากรเพื่อคำนวณขนาดตัวอย่าง (ถ้าไม่ระบุ ระบบจะเว้นช่องว่างไว้ให้กรอก)';
 }
 /* Sentence used in Chapter 1 scope and the trial-phase sample description */
 function sampleSummary(r){
   const M=r.SM,P=M.P,xd=r.xd,unit=xd.ctrl||xd.rows.length>1?`${xd.rows.length} กลุ่ม`:'1 กลุ่ม';
+  if(M.tg){const d=M.tgDesc,who=!d?r.lvP:d.startsWith('ชั้น')&&/ชั้น/.test(r.lvP)?r.lvP.replace(/ชั้น\S*$/,'')+d:`${r.lvP} ${d}`;
+    return `${who} ${unit} ${P.k>1?`กลุ่มละ ${P.per} คน (รวม ${P.total} คน)`:`จำนวน ${P.per} คน`} ได้มาโดย${M.tgM.lb}${xd.rand?` แล้วสุ่มเข้ากลุ่มด้วย${M.asg.lb}`:xd.ctrl?' แล้วจับสลากกำหนดเป็นกลุ่มทดลองและกลุ่มควบคุม':''}`;}
   const n=P?(P.k>1?`กลุ่มละไม่น้อยกว่า ${P.adj} คน (รวมไม่น้อยกว่า ${P.total} คน)`:`ไม่น้อยกว่า ${P.adj} คน`):'จำนวน..... คน';
   return `${r.lvP} ${unit} ${n} ได้มาโดย${M.smp.lb.replace(/ ·.*/,'')}${xd.rand?` แล้วสุ่มเข้ากลุ่มด้วย${M.asg.lb}`:xd.ctrl?' แล้วจับสลากกำหนดเป็นกลุ่มทดลองและกลุ่มควบคุม':''}`;
 }
@@ -3019,7 +3076,28 @@ function samplingSteps(r){
   else if(xd.ctrl)asg=`จับสลากเพื่อกำหนดว่าห้องเรียนใดเป็นกลุ่มทดลองและกลุ่มควบคุม (Random Assignment of Treatment to Intact Groups) แล้วตรวจสอบความเท่าเทียมกันของกลุ่มก่อนการทดลองด้วย${xd.pre?'คะแนนก่อนเรียน':'ผลการเรียนเดิม'} โดยใช้ t-test for Independent Samples (${cite('shadish')})`;
   return{steps:S,asg};
 }
+/* Chapter 3 blocks for a target group: who, why no sampling/power analysis, how they were obtained */
+function targetBlocks(r){
+  const M=r.SM,P=M.P,S=r.S,xd=r.xd,small=P.per<30;
+  const who=`<p class="ind">กลุ่มเป้าหมาย (Target Group) ได้แก่ ${sampleSummary(r)} ภาคเรียนที่..... ปีการศึกษา......... สถานศึกษา........................</p>
+    <p class="ind">การวิจัยครั้งนี้ใช้กลุ่มเป้าหมายแทนการสุ่มกลุ่มตัวอย่าง เนื่องจากเป็นการวิจัยและพัฒนาในบริบทชั้นเรียนที่มีผู้เรียนจำนวนไม่มาก และมุ่งพัฒนาและแก้ปัญหาของผู้เรียนกลุ่มนี้โดยตรง ผลการวิจัยจึงสรุปเฉพาะกลุ่มเป้าหมาย ไม่สรุปอ้างอิงไปยังประชากรที่กว้างกว่า (${cite('shadish')})</p>`;
+  const size=`<p class="ind">ผู้วิจัยใช้ผู้เรียนทั้งกลุ่ม${P.k>1?` กลุ่มละ ${P.per} คน รวม ${P.total} คน`:` จำนวน ${P.per} คน`} โดยไม่ใช้การวิเคราะห์อำนาจการทดสอบ (Power Analysis) เพราะไม่ได้เลือกจากประชากรด้วยวิธีสุ่ม จำนวนผู้เข้าร่วมจึงเท่ากับจำนวนผู้เรียนที่มีอยู่จริงในกลุ่มเป้าหมาย${small?` ทั้งนี้ เนื่องจากมีจำนวนน้อยกว่า 30 คน ผู้วิจัยตรวจสอบการแจกแจงของข้อมูลด้วย Shapiro–Wilk Test (${cite('shapiro')}) หากข้อมูลไม่แจกแจงแบบปกติจะใช้${S.alt?` ${S.alt} (${cite(ALT_REF[S.alt])})`:'สถิตินอนพาราเมตริก'} แทน`:''} และรายงานขนาดอิทธิพล (Effect Size) ควบคู่กับค่านัยสำคัญทางสถิติทุกครั้ง เพื่อแสดงขนาดของผลที่เกิดขึ้นกับกลุ่มเป้าหมาย (${cite('cohen')})</p>`;
+  const ST=samplingSteps(r);
+  const how=`<p class="ind">ผู้วิจัยได้มาซึ่งกลุ่มเป้าหมายด้วย${M.tgM.lb} มีขั้นตอน ดังนี้</p>${LI({
+      intact:['กำหนดคุณลักษณะของกลุ่มเป้าหมายและเหตุผลเชิงวิชาการของการเลือก ได้แก่ ผู้เรียนประสบปัญหาที่ต้องการแก้ไข และผู้วิจัยสามารถจัดการเรียนรู้ได้ตลอดระยะเวลาการทดลอง',
+        `เลือกห้องเรียนที่มีคุณลักษณะตรงตามเกณฑ์ทั้งห้อง${P.k>1?` จำนวน ${P.k} ห้อง ซึ่งมีจำนวนผู้เรียนและผลการเรียนเดิมใกล้เคียงกัน`:''}`,
+        'ใช้ผู้เรียนทุกคนในห้องที่ผ่านเกณฑ์คัดเข้า และบันทึกจำนวนผู้เรียนที่ถูกคัดออกพร้อมเหตุผล'],
+      census:['ตรวจสอบจำนวนประชากรทั้งหมดที่ผ่านเกณฑ์คัดเข้าในบริบทที่ศึกษา',
+        `ศึกษาประชากรทุกคน (Census) จำนวน ${P.total} คน โดยไม่ต้องสุ่ม เนื่องจากประชากรมีขนาดเล็ก`,
+        'บันทึกจำนวนผู้ที่ไม่สามารถเข้าร่วมได้ตลอดการทดลอง และรายงานเป็นข้อจำกัดของการวิจัย'],
+      criterion:[`กำหนดเกณฑ์คัดเข้าที่สัมพันธ์กับปัญหาการวิจัย เช่น ผู้เรียนที่มี${r.goal}ต่ำกว่าเกณฑ์ที่กำหนดจากผลการทดสอบก่อนเรียน`,
+        `คัดเลือกผู้เรียนที่ผ่านเกณฑ์ทุกคน${P.k>1?` แล้วจัดเป็น ${P.k} กลุ่ม`:''} จำนวน ${P.total} คน`,
+        'ระบุว่าผลการวิจัยสะท้อนเฉพาะผู้เรียนที่มีคุณลักษณะตามเกณฑ์ และอภิปรายผลของการถดถอยเข้าหาค่าเฉลี่ย (Regression toward the Mean) เมื่อเลือกจากผู้ที่มีคะแนนต่ำ']}[M.tgM.id])}
+    ${ST.asg?`<p class="ind"><b>การ${xd.rand?'สุ่มเข้ากลุ่ม (Random Assignment)':'กำหนดกลุ่มทดลองและกลุ่มควบคุม'}</b> ${ST.asg}</p>`:''}`;
+  return[['กลุ่มเป้าหมาย',who],['การกำหนดกลุ่มเป้าหมาย',size],['วิธีได้มาซึ่งกลุ่มเป้าหมาย',how]];
+}
 function samplingBlocks(r,C){
+  if(r.SM.tg)return targetBlocks(r);
   const M=r.SM,P=M.P,S=r.S,xd=r.xd,k=xd.rows.length,cl=['cluster','multistage'].includes(M.smp.id);
   const pop=`<p class="ind">ประชากร ได้แก่ ${r.lvP} ที่${r.ST.enroll} ภาคเรียนที่..... ปีการศึกษา......... สถานศึกษา........................ จำนวน..... ห้องเรียน รวม..... คน</p>
     <p class="ind">กลุ่มตัวอย่าง ได้แก่ ${sampleSummary(r)}</p>`;
@@ -3351,8 +3429,9 @@ function roleBlocks(role,r,X,C){
   }
   if(role==='trial'){
     const SB=samplingBlocks(r,C),tc=C.nt();
-    const crit=`<p class="ind">ผู้วิจัยกำหนดเกณฑ์การคัดเลือกกลุ่มตัวอย่าง ดังตารางที่ ${tc} และวิเคราะห์ข้อมูลเฉพาะผู้เรียนที่ผ่านเกณฑ์ตลอดการทดลอง (Per-protocol Analysis) พร้อมรายงานจำนวนผู้ที่ถูกคัดออกและเหตุผล</p>
-      ${critTable(tc,'เกณฑ์การคัดเลือกกลุ่มตัวอย่างในการทดลองใช้นวัตกรรม',[
+    const GW=r.SM.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง';
+    const crit=`<p class="ind">ผู้วิจัยกำหนดเกณฑ์การคัดเลือก${GW} ดังตารางที่ ${tc} และวิเคราะห์ข้อมูลเฉพาะผู้เรียนที่ผ่านเกณฑ์ตลอดการทดลอง (Per-protocol Analysis) พร้อมรายงานจำนวนผู้ที่ถูกคัดออกและเหตุผล</p>
+      ${critTable(tc,`เกณฑ์การคัดเลือก${GW}ในการทดลองใช้นวัตกรรม`,[
         {who:r.xd.ctrl?'กลุ่มทดลองและกลุ่มควบคุม':'กลุ่มตัวอย่าง',inc:[`เป็น${r.lvP}ที่${r.ST.enroll}ในภาคเรียนที่ทำการทดลอง`,'ผู้เรียนและผู้ปกครอง (กรณีผู้เยาว์) ยินยอมเข้าร่วมการวิจัย',...(r.xd.pre?['เข้ารับการทดสอบก่อนการทดลองครบถ้วน']:[])],
           exc:['เข้าร่วมกิจกรรมการเรียนรู้น้อยกว่าร้อยละ 80 ของเวลาทั้งหมด',r.xd.pre?'ขาดการทดสอบก่อนหรือหลังการทดลองครั้งใดครั้งหนึ่ง':'ไม่ได้เข้ารับการทดสอบหลังการทดลอง',`ได้รับการสอนเสริมหรือเข้าร่วมโปรแกรมอื่นที่มุ่งพัฒนา${r.goal}ในช่วงการทดลอง (ควบคุมตัวแปรแทรกซ้อน)`,...(r.xd.ctrl?[`สมาชิกกลุ่มควบคุมได้รับหรือเข้าถึง${inn}ระหว่างการทดลอง (Treatment Contamination)`]:[]),'ขอถอนตัวจากการวิจัย']}])}`;
     const t=C.nt(),tv=C.nt(),S=r.S;
@@ -3360,7 +3439,7 @@ function roleBlocks(role,r,X,C){
     return[
       ['วัตถุประสงค์',`<p class="ind">${objText(r,objIdx(r,'trial'))} (สอดคล้องกับวัตถุประสงค์การวิจัยข้อที่ ${o})</p>`],
       ...SB,
-      ['เกณฑ์การคัดเลือกกลุ่มตัวอย่าง (Selection Criteria)',crit],
+      [`เกณฑ์การคัดเลือก${GW} (Selection Criteria)`,crit],
       ['แบบแผนการทดลอง',`<p class="ind">การวิจัยในขั้นนี้เป็น${GT[r.xd.grp].th} (${GT[r.xd.grp].en}) ใช้แบบแผน${r.xd.th} (${r.xd.lb}) (${cite('campbell')}) ดังตารางที่ ${t}</p>${designTable(r,t)}${validityTable(r,tv)}`],
       ['การควบคุมตัวแปรแทรกซ้อน',`<ol><li>ใช้ผู้สอน เนื้อหา ระยะเวลา และเครื่องมือวัดชุดเดียวกัน${r.xd.ctrl?'ทั้งกลุ่มทดลองและกลุ่มควบคุม':'ตลอดการทดลอง'}</li><li>ดำเนินการทดลองในภาคเรียนเดียวกันเพื่อลดผลของเหตุการณ์ภายนอก (History) และวุฒิภาวะ (Maturation)</li>${r.xd.pre?'<li>เว้นระยะระหว่างการทดสอบก่อนและหลังการทดลองให้เหมาะสม และสลับลำดับข้อสอบเพื่อลดผลของการทดสอบ (Testing)</li>':''}${r.xd.ctrl?'<li>แยกการจัดการเรียนรู้ของสองกลุ่มเพื่อป้องกันการแพร่กระจายของการทดลอง (Diffusion of Treatment)</li>':''}</ol>`],
       ['เครื่องมือที่ใช้ในการวิจัย',`<ol><li>${inn}ที่ผ่านการหาประสิทธิภาพแล้ว และ${r.lvId==='early'?'แผนการจัดประสบการณ์':'แผนการจัดการเรียนรู้'} จำนวน..... แผน</li>${X.DV.map(d=>`<li>${d.instr}${d.isAch?(r.lvId==='early'?' 3 ตัวเลือก ทดสอบรายบุคคล':' แบบปรนัย 4 ตัวเลือก')+' จำนวน..... ข้อ ที่มีค่า IOC ≥ 0.50 ค่าความยาก (p) 0.20–0.80 ค่าอำนาจจำแนก (r) ≥ 0.20 และค่าความเชื่อมั่นด้วยสูตร KR-20 ≥ 0.70':' จำนวน..... ข้อ ที่มีค่า IOC ≥ 0.50 ค่าอำนาจจำแนก (r<sub>it</sub>) ≥ 0.30 และค่าความเชื่อมั่นด้วยสัมประสิทธิ์แอลฟาของครอนบาค ≥ 0.70'}</li>`).join('')}${r.MV.rel?`<li>แบบวัด/แบบบันทึกตัวแปรพยากรณ์ ได้แก่ ${r.MV.pTxt}</li>`:''}</ol><p class="ind">รายละเอียดการสร้างและหาคุณภาพเครื่องมือนำเสนอในหัวข้อการสร้างและหาคุณภาพของเครื่องมือ (${X.isAch?cite('kr'):cite('cronbach')})</p>`],
@@ -3372,7 +3451,7 @@ function roleBlocks(role,r,X,C){
     ['กลุ่มผู้ให้ข้อมูล','<p class="ind">กลุ่มตัวอย่างในขั้นการทดลองใช้ และผู้สอนที่ร่วมใช้นวัตกรรม</p>'],
     ['เกณฑ์การคัดเลือกผู้ให้ข้อมูล (Selection Criteria)',(()=>{const t=C.nt();return `<p class="ind">ผู้วิจัยกำหนดเกณฑ์การคัดเลือกผู้ให้ข้อมูลในการประเมินผล ดังตารางที่ ${t}</p>
       ${critTable(t,'เกณฑ์การคัดเลือกผู้ให้ข้อมูลในการประเมินผลและปรับปรุงนวัตกรรม',[
-        {who:r.lvId==='early'?'เด็กปฐมวัย (ผู้ตอบแบบประเมินชนิดรูปภาพ)':'ผู้เรียน (ผู้ตอบแบบสอบถาม)',inc:['ผ่านเกณฑ์การคัดเลือกกลุ่มตัวอย่าง และเข้าร่วมการทดลองใช้ไม่น้อยกว่าร้อยละ 80 ของเวลาทั้งหมด',r.lvId==='early'?'ผู้ปกครองยินยอม และเด็กแสดงความสมัครใจ (Assent) ก่อนตอบ':'ยินยอมตอบแบบสอบถามโดยสมัครใจ'],
+        {who:r.lvId==='early'?'เด็กปฐมวัย (ผู้ตอบแบบประเมินชนิดรูปภาพ)':'ผู้เรียน (ผู้ตอบแบบสอบถาม)',inc:[`ผ่านเกณฑ์การคัดเลือก${r.SM.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง'} และเข้าร่วมการทดลองใช้ไม่น้อยกว่าร้อยละ 80 ของเวลาทั้งหมด`,r.lvId==='early'?'ผู้ปกครองยินยอม และเด็กแสดงความสมัครใจ (Assent) ก่อนตอบ':'ยินยอมตอบแบบสอบถามโดยสมัครใจ'],
           exc:['ตอบแบบสอบถามไม่ครบถ้วน (ขาดหายเกินร้อยละ 10 ของข้อคำถาม)','ตอบในลักษณะเดียวกันทุกข้อ (Straight-lining) ซึ่งบ่งชี้ว่าไม่ได้ตอบตามความเป็นจริง']},
         {who:'ผู้สอน',inc:[`ร่วมใช้${inn}ในการจัดการเรียนรู้ตลอดระยะเวลาการทดลอง`,'ยินยอมให้ข้อมูลโดยสมัครใจ'],
           exc:['ไม่ได้ร่วมใช้นวัตกรรมครบตามระยะเวลาการทดลอง']}])}`;})()],
@@ -3631,11 +3710,14 @@ function buildDoc(r){
     ${r.MV.rel?`<li>${r.MV.rel.hyp(r.MV.pTxt,r.goal)}</li>`:''}
   </ol>
   <h3>1.5 ขอบเขตของการวิจัย</h3>
-  <h4>1.5.1 ประชากรและกลุ่มตัวอย่าง</h4>
+  ${r.SM.tg?`<h4>1.5.1 กลุ่มเป้าหมาย</h4>
+  <ul>
+    <li><b>กลุ่มเป้าหมาย</b> ได้แก่ ${sampleSummary(r)} สถานศึกษา........................ ภาคเรียนที่..... ปีการศึกษา.........</li>
+  </ul>`:`<h4>1.5.1 ประชากรและกลุ่มตัวอย่าง</h4>
   <ul>
     <li><b>ประชากร</b> ได้แก่ ${r.lvP} สถานศึกษา........................ ภาคเรียนที่..... ปีการศึกษา......... จำนวน..... คน</li>
     <li><b>กลุ่มตัวอย่าง</b> ได้แก่ ${sampleSummary(r)}</li>
-  </ul>
+  </ul>`}
   <h4>1.5.2 ตัวแปรที่ศึกษา</h4>
   <ul>
     <li><b>ตัวแปรอิสระ</b> ได้แก่ การจัดการเรียนรู้ด้วย${r.inn}ตามแนวคิด${r.theo}</li>
@@ -3716,9 +3798,11 @@ function ckItems(r){
       U('D3','รายงานจำนวนในแผนภาพ PRISMA 2020 จากการสืบค้นจริง'),
       ...(sw?[S('D4','ออกแบบระบบด้วยแผนภาพสถาปัตยกรรมและแผนภาพสวิมเลน'),U('D5','ปรับโมดูล ขั้นตอน และเทคโนโลยีในแผนภาพระบบให้ตรงกับนวัตกรรมที่พัฒนาจริง')]:[]),
       S('D6','ระบุขั้นตอนการทดลองหาประสิทธิภาพ (แบบเดี่ยว กลุ่มเล็ก ภาคสนาม) พร้อมสูตรและเกณฑ์'),
-      S('D7','กำหนดขนาดกลุ่มตัวอย่างด้วย Power Analysis และเผื่อการสูญหาย'),
-      U('D8','ยืนยันขนาดกลุ่มตัวอย่างด้วยโปรแกรม G*Power และตรวจจำนวนผู้เรียนจริงในห้องเรียน'),
-      S('D9','อธิบายขั้นตอนการสุ่มกลุ่มตัวอย่าง'+(r.xd.rand?' และการสุ่มเข้ากลุ่ม':ctrl?' และการกำหนดกลุ่มทดลอง/ควบคุม':'')),
+      ...(r.SM.tg?[S('D7','ระบุกลุ่มเป้าหมาย จำนวนจริง และเหตุผลที่ไม่ใช้การสุ่มและ Power Analysis'),
+        U('D8','ตรวจจำนวนผู้เรียนจริงในกลุ่มเป้าหมาย และระบุข้อจำกัดว่าผลการวิจัยไม่สรุปอ้างอิงไปยังประชากร')]
+      :[S('D7','กำหนดขนาดกลุ่มตัวอย่างด้วย Power Analysis และเผื่อการสูญหาย'),
+        U('D8','ยืนยันขนาดกลุ่มตัวอย่างด้วยโปรแกรม G*Power และตรวจจำนวนผู้เรียนจริงในห้องเรียน')]),
+      S('D9',(r.SM.tg?'อธิบายวิธีได้มาซึ่งกลุ่มเป้าหมาย':'อธิบายขั้นตอนการสุ่มกลุ่มตัวอย่าง')+(r.xd.rand?' และการสุ่มเข้ากลุ่ม':ctrl?' และการกำหนดกลุ่มทดลอง/ควบคุม':'')),
       S('D10',`แบบแผนการทดลอง (${r.xd.lb}) พร้อมสัญลักษณ์ ตารางความตรงภายใน และการควบคุมตัวแปรแทรกซ้อน`),
       S('D11','เครื่องมือทุกชิ้นมีขั้นตอนการสร้างและเกณฑ์คุณภาพ (IOC ความยาก อำนาจจำแนก ความเชื่อมั่น)'),
       U('D12','สร้างเครื่องมือฉบับร่างครบทุกชิ้น และระบุจำนวนข้อจริง'),
@@ -3763,7 +3847,7 @@ const CK_LOC={A1:['.cover h1'],A2:['.cover .en'],A3:['.cover .meta'],A4:['.cover
   C1:['h3','หลักสูตร'],C2:['h3','แนวคิดและทฤษฎีพื้นฐาน'],C3:['h3','นวัตกรรมการศึกษา'],C4:['h3','การวิจัยและพัฒนาทางการศึกษา'],C5:['h3','พหุตัวแปร'],C6:['h3','งานวิจัยที่เกี่ยวข้อง'],
   C7:['p.tcap','ตารางที่ 2.1'],C8:['p.tcap','ตารางที่ 2.2'],C9:['p.tcap','ตารางที่ 2.3'],C10:['h3','กรอบแนวคิดการวิจัย'],
   D1:['h2','บทที่ 3'],D2:['h4','Selection Criteria'],D3:['p.fcap','PRISMA'],D4:['h4','การออกแบบระบบ'],D5:['h4','การออกแบบระบบ'],D6:['h4','Developmental Testing'],
-  D7:['h4','การกำหนดขนาดกลุ่มตัวอย่าง'],D8:['h4','การกำหนดขนาดกลุ่มตัวอย่าง'],D9:['h4','วิธีการสุ่มกลุ่มตัวอย่าง'],D10:['h4','แบบแผนการทดลอง'],
+  D7:['h4',['การกำหนดขนาดกลุ่มตัวอย่าง','การกำหนดกลุ่มเป้าหมาย']],D8:['h4',['การกำหนดขนาดกลุ่มตัวอย่าง','การกำหนดกลุ่มเป้าหมาย']],D9:['h4',['วิธีการสุ่มกลุ่มตัวอย่าง','วิธีได้มาซึ่งกลุ่มเป้าหมาย']],D10:['h4','แบบแผนการทดลอง'],
   D11:['h3','การสร้างและหาคุณภาพของเครื่องมือ'],D12:['h3','การสร้างและหาคุณภาพของเครื่องมือ'],D13:['h3','สถิติที่ใช้ในการวิเคราะห์ข้อมูล'],D14:['h4','สถิติที่ใช้ทดสอบสมมติฐาน'],
   D15:['h4','สถิติที่ใช้ทดสอบสมมติฐาน'],D16:['h4','ความสัมพันธ์และการทำนาย'],D17:null,D18:null,
   E1:['h3','การพิทักษ์สิทธิ์'],E2:['h3','การพิทักษ์สิทธิ์'],E3:['h3','การพิทักษ์สิทธิ์'],E4:['h3','การพิทักษ์สิทธิ์'],E5:['h3','การพิทักษ์สิทธิ์'],E6:['h3','การพิทักษ์สิทธิ์'],E7:null,
@@ -3771,7 +3855,7 @@ const CK_LOC={A1:['.cover h1'],A2:['.cover .en'],A3:['.cover .meta'],A4:['.cover
 const CK_GROUP_OF=el=>{const s=el.closest('section.ch,header.cover');if(!s)return 'A';if(s.tagName==='HEADER'||s.classList.contains('toc'))return 'A';if(s.id==='ckDoc'||s.id==='invDoc')return 'G';if(s.classList.contains('refs'))return 'F';
   const h=s.querySelector('.ch-head')?.textContent||'';return /บทที่ 1/.test(h)?'B':/บทที่ 2/.test(h)?'C':'D';};
 function ckTarget(id){const L=CK_LOC[id];if(!L)return null;const root=$('chapterContent');
-  return [...root.querySelectorAll(L[0])].find(e=>!e.closest('#ckDoc')&&(!L[1]||e.textContent.includes(L[1])))||null;}
+  return [...root.querySelectorAll(L[0])].find(e=>!e.closest('#ckDoc')&&(!L[1]||[].concat(L[1]).some(s=>e.textContent.includes(s))))||null;}
 /* the block that belongs to a target: a heading plus everything until the next heading of the same or higher level */
 function ckBlock(el){
   if(!/^H[2-4]$/.test(el.tagName)){if(el.matches('p.tcap')){const out=[el];let n=el.nextElementSibling;while(n&&!n.matches('h2,h3,h4,p.tcap,p.part')){out.push(n);if(n.tagName==='TABLE')break;n=n.nextElementSibling;}return out;}return [el];}
