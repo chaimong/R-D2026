@@ -1840,6 +1840,7 @@ function setSmpMode(m){
   $('tgWrap').classList.toggle('hidden',!tg);$('pwWrap').classList.toggle('hidden',tg);$('pwPreview').classList.toggle('hidden',tg);if(tg)$('esCustomWrap').classList.add('hidden');
   $('smpMethod').classList.toggle('hidden',tg);$('tgMethod').classList.toggle('hidden',!tg);
   $('pwLabel').textContent=tg?'จำนวนกลุ่มเป้าหมายในการทดลอง':'ขนาดกลุ่มตัวอย่างในการทดลอง';$('pwLabelEn').textContent=tg?'Target Group Size':'A Priori Power Analysis';
+  $('f-svy').classList.toggle('hidden',tg);
   $('smpLabel').textContent=tg?'วิธีได้มาซึ่งกลุ่มเป้าหมาย':'วิธีการสุ่มกลุ่มตัวอย่าง';$('smpLabelEn').textContent=tg?'Target Group Selection':'Sampling Technique';
   updateSampling();
 }
@@ -3035,6 +3036,7 @@ function devQuality(r,C){
 }
 /* ═══ Chapter 3: sample size and sampling ═══ */
 function surveyBlock(r){
+  if(r.SM.tg)return '';                                   /* target group: everyone answers, no survey sample size */
   const M=r.SM,id=M.svy.id,N=M.N;
   const fm={
     krejcie:FM(`สูตรของ Krejcie และ Morgan (${cite('krejcie')})`,'s = X<sup>2</sup>NP(1 − P) ÷ [d<sup>2</sup>(N − 1) + X<sup>2</sup>P(1 − P)]',['s แทน ขนาดกลุ่มตัวอย่าง','N แทน จำนวนประชากร','X<sup>2</sup> แทน ค่าไคสแควร์ที่ df = 1 ระดับความเชื่อมั่นร้อยละ 95 (3.841)','P แทน สัดส่วนของลักษณะที่สนใจในประชากร (กำหนดเป็น .50 เพื่อให้ได้ขนาดตัวอย่างสูงสุด)','d แทน ความคลาดเคลื่อนที่ยอมรับได้ (.05)']),
@@ -3383,7 +3385,7 @@ function roleBlocks(role,r,X,C){
   const inn=r.inn,o=objNo(r,role);
   if(role==='needs')return[
     ['วัตถุประสงค์',`<p class="ind">เพื่อศึกษาสภาพปัญหา ข้อมูลพื้นฐาน และความต้องการในการพัฒนา${inn} (สอดคล้องกับวัตถุประสงค์การวิจัยข้อที่ ${o})</p>`],
-    ['แหล่งข้อมูลและกลุ่มผู้ให้ข้อมูล',`<ol><li>เอกสาร ได้แก่ ${X.cu.cur} ตำรา และงานวิจัยที่เกี่ยวข้องกับ${inn}และแนวคิด${r.theo}</li><li>ผู้${r.ST.teach} จำนวน..... คน ได้มาโดยการเลือกแบบเจาะจง (Purposive Sampling)</li><li>${r.lvId==='early'?'ครูปฐมวัยและผู้ปกครองของเด็กปฐมวัย':r.lvP} จำนวน${r.SM.sn?`ไม่น้อยกว่า ${r.SM.sn}`:'.....'} คน กำหนดขนาดด้วย${r.SM.svy.lb} (${cite(r.SM.svy.ref)}) และได้มาโดยการสุ่มแบบแบ่งชั้นตามสัดส่วน (Proportional Stratified Random Sampling)</li></ol>${surveyBlock(r)}`],
+    ['แหล่งข้อมูลและกลุ่มผู้ให้ข้อมูล',`<ol><li>เอกสาร ได้แก่ ${X.cu.cur} ตำรา และงานวิจัยที่เกี่ยวข้องกับ${inn}และแนวคิด${r.theo}</li><li>ผู้${r.ST.teach} จำนวน..... คน ได้มาโดยการเลือกแบบเจาะจง (Purposive Sampling)</li>${r.SM.tg?`<li>${r.lvId==='early'?'ผู้ปกครองของเด็กปฐมวัยในกลุ่มเป้าหมาย':`${r.lvP}ในกลุ่มเป้าหมาย`}ทั้งหมด จำนวน ${r.SM.P.total} คน โดยไม่สุ่มและไม่ต้องกำหนดขนาดตัวอย่าง เนื่องจากใช้ผู้เข้าร่วมทั้งกลุ่ม (Census of the Target Group)</li>`:`<li>${r.lvId==='early'?'ครูปฐมวัยและผู้ปกครองของเด็กปฐมวัย':r.lvP} จำนวน${r.SM.sn?`ไม่น้อยกว่า ${r.SM.sn}`:'.....'} คน กำหนดขนาดด้วย${r.SM.svy.lb} (${cite(r.SM.svy.ref)}) และได้มาโดยการสุ่มแบบแบ่งชั้นตามสัดส่วน (Proportional Stratified Random Sampling)</li>`}</ol>${surveyBlock(r)}`],
     ['เกณฑ์การคัดเลือกงานวิจัยและผู้ให้ข้อมูล (Study Selection Criteria)',(()=>{
       const y=new Date().getFullYear(),t=C.nt(),f=C.nf();
       const kw=[r.E.inn&&r.E.inn.replace(/^(a|an) /,''),r.E.theo&&r.E.theo.replace(/^the /,''),r.E.goal].filter(Boolean);
