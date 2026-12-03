@@ -99,6 +99,11 @@ svg.lucide{width:16px;height:16px;flex-shrink:0}
 .fnum{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--rule-strong);font-family:'Inter',sans-serif;font-size:.68rem;font-weight:600;color:var(--muted);flex-shrink:0;transition:all .2s}
 .field.ok .fnum{background:var(--accent);border-color:var(--accent);color:#fff}
 .fen{margin-left:auto;font-family:var(--serif);font-style:italic;font-weight:400;font-size:.78rem;color:var(--muted);white-space:nowrap}
+/* long titles: let the English subtitle drop to its own line instead of squeezing the Thai title */
+/* long title: English subtitle on its own line under the Thai title, badge stays inline */
+#f-eff>label{display:block}
+#f-eff>label .fnum{display:inline-flex;vertical-align:1px;margin-right:8px}
+#f-eff>label .fen{display:block;white-space:normal;margin:2px 0 0 32px}
 .fopt{font-size:.66rem;font-weight:500;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 5px}
 .form-sub{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .form-sub::after{content:'';flex:1;border-top:1px solid var(--rule)}
@@ -371,6 +376,26 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:p
 .gcard{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--surface-2);font-size:.84rem;line-height:1.6}
 .gcard b{display:block;color:var(--ink);margin-bottom:4px}.gcard span{color:var(--ink-2)}
 .grefs p{font-size:.84rem;line-height:1.6;color:var(--ink-2);padding-left:2.2em;text-indent:-2.2em;margin:0 0 8px}
+/* phase badge on sampling fields (which R&D phase the sample belongs to) */
+.phase-chip{display:inline-block;margin-left:8px;font-size:.66rem;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 7px;vertical-align:2px;white-space:nowrap}
+/* Field 14: power analysis controls and G*Power protocol */
+.pw-grid{row-gap:8px}
+.pw-sub{margin-top:10px;padding:10px 12px;border:1px dashed var(--rule);border-radius:10px;background:var(--paper)}
+.pw-sub .grid3,.pw-sub .grid2{margin-top:4px}
+.pop-box{margin-bottom:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}
+.pop-ttl{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink-2)}.pop-ttl svg{width:14px;height:14px;color:var(--accent)}
+.pop-box .grid2{margin-top:6px}
+.tl-box{margin:10px 0 0}
+.tl-list{display:grid;gap:6px;margin-top:8px}
+.tl-row{display:grid;grid-template-columns:1fr 72px;gap:8px;align-items:center;font-size:.8rem;color:var(--ink-2)}
+.tl-row b{color:var(--ink)}.tl-row small{display:block;color:var(--muted)}
+.tl-row .input{padding:6px 8px;text-align:center}
+.gp-box{margin-top:8px;font-size:.78rem}
+.gp-box summary{cursor:pointer;color:var(--accent);font-weight:600}
+.gp-tab{width:100%;border-collapse:collapse;margin-top:6px;font-size:.76rem;background:var(--surface)}
+.gp-tab th,.gp-tab td{border:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
+.gp-tab th{background:var(--paper);font-weight:600}
+.gp-tab td:first-child{width:46%;color:var(--ink-2)}
 /* Sampling mode toggle: sample vs target group */
 .smp-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
 .smp-mode button{display:flex;align-items:flex-start;gap:10px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background-color .15s}
@@ -791,7 +816,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
         <p class="form-sub">ตัวแปรการวิจัย · Variables</p>
         <div class="field" id="f-level">
           <label for="level"><span class="fnum">1</span>กลุ่มเป้าหมาย<span class="fen">Population</span></label>
-          <select id="level" class="input" onchange="handleSel('level');popSubjects()"><option value="">— เลือกระดับการศึกษา —</option></select>
+          <select id="level" class="input" onchange="handleSel('level');popSubjects();if($('effList').children.length)updateEffRec()"><option value="">— เลือกระดับการศึกษา —</option></select>
           <div id="custom-level-container" class="custom hidden"><input type="text" id="custom-level" class="input" placeholder="ระบุกลุ่มเป้าหมาย เช่น นักศึกษาครู ชั้นปีที่ 2"></div>
         </div>
         <div class="field" id="f-subject">
@@ -836,6 +861,15 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <label for="design"><span class="fnum">7</span>แบบแผนการวิจัยและพัฒนา<span class="fen">R&amp;D Design</span></label>
           <select id="design" class="input" onchange="updateMethodHints()"></select>
           <div class="hint" id="designHint"></div>
+          <div class="pop-box tl-box">
+            <span class="mini pop-ttl"><i data-lucide="calendar-range"></i>ระยะเวลาดำเนินการวิจัย · Research Timeline</span>
+            <div class="grid2">
+              <div><span class="mini">เดือนที่เริ่มดำเนินการ</span><input type="month" id="tlStart" class="input" onchange="buildTimeline()"></div>
+              <div><span class="mini">ระยะเวลารวม (เดือน)</span><input type="number" id="tlTotal" class="input" min="2" max="60" step="1" value="12" oninput="buildTimeline(true)"></div>
+            </div>
+            <div id="tlList" class="tl-list"></div>
+            <div class="hint" id="tlHint" style="margin:6px 0 0"></div>
+          </div>
         </div>
         <div class="field ok" id="f-idm">
           <label for="idModel"><span class="fnum">8</span>รูปแบบการออกแบบการเรียนการสอน<span class="fen">ID Model</span></label>
@@ -893,7 +927,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <button type="button" role="radio" data-m="target" aria-checked="false" onclick="setSmpMode('target')"><span class="sm-radio"></span><span><b>กลุ่มเป้าหมาย</b><small>Target Group · ผู้เรียนจำนวนไม่มาก ใช้ทั้งกลุ่มโดยไม่สุ่ม</small></span></button>
         </div>
         <div class="field ok" id="f-pw">
-          <label><span class="fnum">14</span><span id="pwLabel">ขนาดกลุ่มตัวอย่างในการทดลอง</span><span class="fen" id="pwLabelEn">A Priori Power Analysis</span></label>
+          <label><span class="fnum">14</span><span id="pwLabel">ขนาดกลุ่มตัวอย่างในการทดลอง</span><span class="phase-chip">ระยะทดลองใช้นวัตกรรม</span><span class="fen" id="pwLabelEn">A Priori Power Analysis</span></label>
+          <div class="hint" style="margin:-2px 0 8px">ผู้เรียนที่ได้รับนวัตกรรมและใช้ทดสอบสมมติฐาน จึงกำหนดขนาดด้วย Power Analysis</div>
           <div id="tgWrap" class="hidden">
             <div class="grid2">
               <div><span class="mini">จำนวนผู้เรียนในกลุ่มเป้าหมาย<span id="tgPer"></span></span><input type="number" id="tgN" class="input" min="3" max="200" step="1" value="25" oninput="updateSampling()"></div>
@@ -901,12 +936,32 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
             </div>
             <div class="xd-preview" id="tgPreview"></div>
           </div>
-          <div class="grid3" id="pwWrap">
-            <div><span class="mini">ขนาดอิทธิพล (Effect Size)</span><select id="esLevel" class="input" onchange="updateSampling()"></select></div>
-            <div><span class="mini">อำนาจการทดสอบ (1 − β)</span><select id="pwLevel" class="input" onchange="updateSampling()"><option value=".8" selected>.80</option><option value=".9">.90</option><option value=".95">.95</option></select></div>
-            <div><span class="mini">เผื่อการสูญหาย (Attrition)</span><select id="attLevel" class="input" onchange="updateSampling()"><option value="0">ไม่เผื่อ</option><option value=".1" selected>10%</option><option value=".15">15%</option><option value=".2">20%</option></select></div>
+          <div id="pwWrap">
+            <div class="pop-box">
+              <span class="mini pop-ttl"><i data-lucide="users"></i>ประชากร · Population</span>
+              <div class="grid2">
+                <div><span class="mini">จำนวนประชากร (N) คน</span><input type="number" id="popN" class="input" min="2" step="1" placeholder="เช่น 240" oninput="updateSampling()"></div>
+                <div><span class="mini">จำนวนห้องเรียนในประชากร</span><input type="number" id="popRooms" class="input" min="1" step="1" placeholder="เช่น 8" oninput="updateSampling()"></div>
+              </div>
+              <div class="hint" id="popHint" style="margin:6px 0 0"></div>
+            </div>
+            <div class="grid2 pw-grid">
+              <div><span class="mini">ขนาดอิทธิพล (Effect Size)</span><select id="esLevel" class="input" onchange="updateSampling()"></select></div>
+              <div><span class="mini">ระดับนัยสำคัญ (α)</span><select id="alLevel" class="input" onchange="updateSampling()"><option value=".05" selected>.05</option><option value=".01">.01</option></select></div>
+              <div><span class="mini">อำนาจการทดสอบ (1 − β)</span><select id="pwLevel" class="input" onchange="updateSampling()"><option value=".8" selected>.80</option><option value=".9">.90</option><option value=".95">.95</option></select></div>
+              <div><span class="mini">เผื่อการสูญหาย (Attrition)</span><select id="attLevel" class="input" onchange="updateSampling()"><option value="0">ไม่เผื่อ</option><option value=".1" selected>10%</option><option value=".15">15%</option><option value=".2">20%</option></select></div>
+            </div>
+            <div id="esCustomWrap" class="hidden pw-sub">
+              <span class="mini">คำนวณ Cohen’s d จากผลงานวิจัยที่เกี่ยวข้อง: d = (x̄<sub>1</sub> − x̄<sub>2</sub>) ÷ S.D.<sub>pooled</sub></span>
+              <div class="grid3"><input type="number" id="esM1" class="input" step="any" placeholder="x̄₁ (หลังเรียน/ทดลอง)" oninput="calcES()"><input type="number" id="esM2" class="input" step="any" placeholder="x̄₂ (ก่อนเรียน/ควบคุม)" oninput="calcES()"><input type="number" id="esSD" class="input" step="any" min="0" placeholder="S.D. รวม" oninput="calcES()"></div>
+              <span class="mini" style="margin-top:6px">หรือระบุค่า d โดยตรง (เช่น จากการวิเคราะห์อภิมาน)</span><input type="number" id="esCustom" class="input" min="0.05" max="3" step="0.01" value="0.60" oninput="updateSampling()">
+            </div>
+            <div id="deffWrap" class="hidden pw-sub">
+              <span class="mini">ปรับผลของการสุ่มเป็นห้องเรียน (Design Effect) · DEFF = 1 + (m − 1)ρ</span>
+              <div class="grid2"><div><span class="mini">ผู้เรียนเฉลี่ยต่อห้อง (m)</span><input type="number" id="deffM" class="input" min="2" max="80" step="1" value="30" oninput="updateSampling()"></div>
+                <div><span class="mini">สหสัมพันธ์ภายในห้อง (ρ, ICC)</span><select id="deffRho" class="input" onchange="updateSampling()"><option value="0" selected>ไม่ปรับ (ρ = 0)</option><option value=".05">.05 (ต่ำ)</option><option value=".1">.10</option><option value=".15">.15</option><option value=".2">.20 (สูง)</option></select></div></div>
+            </div>
           </div>
-          <div id="esCustomWrap" class="hidden" style="margin-top:8px"><span class="mini">ค่า Cohen’s d จากงานวิจัยที่เกี่ยวข้อง</span><input type="number" id="esCustom" class="input" min="0.05" max="3" step="0.01" value="0.60" oninput="updateSampling()"></div>
           <div class="xd-preview" id="pwPreview"></div>
         </div>
         <div class="field ok" id="f-smp">
@@ -917,7 +972,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div id="asgWrap" style="margin-top:10px"><span class="mini">วิธีการสุ่มเข้ากลุ่ม (Random Assignment)</span><select id="asgMethod" class="input" onchange="updateSampling()"></select></div>
         </div>
         <div class="field ok" id="f-svy">
-          <label for="svyMethod"><span class="fnum">16</span>ขนาดตัวอย่างในการสำรวจความต้องการ<span class="fen">Survey Sample Size</span></label>
+          <label for="svyMethod"><span class="fnum">16</span>ขนาดตัวอย่างในการสำรวจความต้องการ<span class="phase-chip">ระยะศึกษาข้อมูลพื้นฐาน</span><span class="fen">Survey Sample Size</span></label>
+          <div class="hint" style="margin:-2px 0 8px">ผู้ตอบแบบสอบถามสภาพปัจจุบันและสภาพที่พึงประสงค์ (PNI) ในระยะแรก ซึ่งเป็นคนละกลุ่มกับข้อ 14 และเป็นการสำรวจเชิงพรรณนา จึงใช้สูตรประมาณค่าสัดส่วน ไม่ใช้ Power Analysis</div>
           <div class="grid2">
             <div><span class="mini">วิธีกำหนดขนาด</span><select id="svyMethod" class="input" onchange="updateSampling()"></select></div>
             <div><span class="mini">จำนวนประชากร (N) ถ้าทราบ</span><input type="number" id="svyN" class="input" min="10" step="1" placeholder="เช่น 450" oninput="updateSampling()"></div>
@@ -1190,7 +1246,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
             <tr><td>ขนาดอิทธิพล</td><td>d ≥ 0.40 (hinge point); 0.2/0.5/0.8</td><td>Hattie (2009); Cohen (1988)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>คุณภาพผลิตภัณฑ์</td><td>Validity–Practicality–Effectiveness; I-CVI = 1.00 (3–5 ท่าน) / ≥ 0.78 (6 ท่านขึ้นไป), S-CVI/Ave ≥ 0.90</td><td>Nieveen (1999); Lynn (1986)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>ความสามารถในการใช้งาน</td><td>SUS ≥ 70</td><td>Brooke (1996); Bangor et al. (2008)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
-            <tr><td>ขนาดตัวอย่างการทดลอง</td><td>A priori power analysis α = .05, 1 − β = .80 (ตรงกับ G*Power)</td><td>Cohen (1988); Faul et al. (2007)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
+            <tr><td>ขนาดตัวอย่างการทดลอง</td><td>A priori power analysis ด้วยการแจกแจง t/F แบบไม่กลาง (วิธีเดียวกับ G*Power 3.1) α = .05, 1 − β = .80 · ปรับ Design Effect เมื่อสุ่มเป็นห้องเรียน</td><td>Cohen (1988); Faul et al. (2007, 2009); Hedges &amp; Hedberg (2007)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>ขนาดตัวอย่างการสำรวจ</td><td>Krejcie &amp; Morgan / Yamane / Cochran</td><td>Krejcie &amp; Morgan (1970) ฯลฯ</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>ความตรงภายในของแบบแผน</td><td>ปัจจัยคุกคาม 8 ประการ</td><td>Campbell &amp; Stanley (1963)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
             <tr><td>การวิเคราะห์พหุตัวแปร</td><td>Pillai’s trace, Box’s M (p &gt; .001), Mardia, Bonferroni</td><td>Tabachnick &amp; Fidell (2019)</td><td><span class="gtag std">มาตรฐานสากล</span></td></tr>
@@ -1265,7 +1321,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
         <div class="gcols">
           <div class="gcard"><b>การทดสอบอัตโนมัติ</b><span>สร้างเค้าโครงจากชุดค่าผสมแบบสุ่ม 400 ชุด ครอบคลุมทุกข้อในฟอร์ม และชุดเฉพาะกรณีรวมกว่า 3,000 ชุด ไม่พบข้อความผิดพลาด เลขตาราง/ภาพเรียงถูกต้อง และการอ้างอิงตาราง/ภาพชี้ไปยังรายการที่มีอยู่จริง ทดสอบซ้ำทุกแบบแผน R&amp;D รูปแบบ ID/SD ระดับปฐมวัย และวิธีประเมิน 40 วิธีหลังปรับปรุงแต่ละครั้ง</span></div>
           <div class="gcard"><b>ความครบถ้วนของการอ้างอิง</b><span>ทุกการอ้างในเนื้อหาชี้ไปยังรายการที่มีอยู่ในฐานความรู้ บรรณานุกรมสร้างจากรายการที่อ้างจริงเท่านั้น และแบบแผน/รูปแบบ/วิธีประเมินทุกรายการมีแหล่งอ้างอิงปฐมภูมิ</span></div>
-          <div class="gcard"><b>ความถูกต้องของการคำนวณ</b><span>ขนาดตัวอย่างจาก Power Analysis ตรงกับโปรแกรม G*Power ครบ 15/15 กรณีทดสอบ ขนาดตัวอย่าง Krejcie &amp; Morgan ตรงกับตารางต้นฉบับ</span></div>
+          <div class="gcard"><b>ความถูกต้องของการคำนวณ</b><span>ขนาดตัวอย่างคำนวณด้วยการแจกแจง t และ F แบบไม่กลาง (Noncentral) แบบเดียวกับ G*Power 3.1 ตรวจกับค่ามาตรฐานของ G*Power ทั้ง t-test กลุ่มสัมพันธ์ กลุ่มอิสระ ANCOVA และ ANOVA (d = 0.2, 0.5, 0.8 ทั้งทางเดียวและสองทาง) ได้ขนาดตัวอย่าง ค่า δ/λ ค่าวิกฤต และ df ตรงกัน ขนาดตัวอย่าง Krejcie &amp; Morgan ตรงกับตารางต้นฉบับ</span></div>
           <div class="gcard"><b>ไฟล์ .docx</b><span>เปิดใน Microsoft Word ได้โดยไม่ต้องซ่อมไฟล์ ตรวจรูปแบบจากหน้ากระดาษที่ส่งออกจริง (ฟอนต์ การจัดชิดขอบ ตาราง แผนภาพ หน้าแนวนอน)</span></div>
           <div class="gcard"><b>ความเป็นส่วนตัว</b><span>ประมวลผลบนเครื่องของผู้ใช้ทั้งหมด ไม่มีการส่งข้อมูลการวิจัยไปยังเซิร์ฟเวอร์ใด ระบบส่งเพียงสัญญาณนับจำนวน (เข้าชม ดาวน์โหลด พิมพ์) ไปยัง Google Sheet ของผู้พัฒนา โดยไม่มีชื่อ ที่อยู่ IP ข้อมูลอุปกรณ์ หรือเนื้อหาเค้าโครง</span></div>
         </div>
@@ -1283,7 +1339,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <li>ระบบใช้ <b>กฎและแม่แบบเชิงวิชาการ</b> ไม่ใช่ปัญญาประดิษฐ์เชิงสร้างสรรค์ เนื้อหาจึงเป็น “ร่างโครงสร้าง” ที่ผู้วิจัยต้องเติมเนื้อหาเฉพาะของงานตนเอง</li>
           <li><b>รายการอ้างอิง</b> รวบรวมจากความรู้ของผู้พัฒนา ต้องตรวจสอบกับต้นฉบับทุกรายการก่อนใช้ โดยเฉพาะรายการที่มีเครื่องหมาย “ตรวจสอบ”</li>
           <li>เกณฑ์บางข้อเป็น <b>แนวปฏิบัติที่นิยมใช้</b> (เช่น r<sub>it</sub> ≥ 0.30, ความถี่ ≥ ร้อยละ 60, S.D. ≤ 1.00) อาจปรับตามข้อกำหนดของสถาบัน</li>
-          <li>ขนาดตัวอย่างใช้สูตรประมาณค่าแบบปกติที่ปรับแก้ (Guenther) และกรณี MANOVA ใช้ Bonferroni ซึ่งให้ค่าปลอดภัย ควรยืนยันด้วย G*Power ก่อนเก็บข้อมูล</li>
+          <li>ขนาดตัวอย่างคำนวณแบบเดียวกับ G*Power 3.1 แต่กรณีตัวแปรตามหลายตัวใช้ Bonferroni (ค่าปลอดภัย) แทน MANOVA: Global Effects และค่า ICC สำหรับ Design Effect ควรอ้างอิงจากงานวิจัยในบริบทใกล้เคียง ควรใช้ค่าในช่อง “ค่าที่ใช้ใส่ในโปรแกรม G*Power” ยืนยันซ้ำในโปรแกรมก่อนเก็บข้อมูล</li>
           <li>แผนภาพสถาปัตยกรรมและสวิมเลนเป็นโครงร่างทั่วไป ควรปรับให้ตรงกับระบบที่พัฒนาจริง</li>
           <li>การประเมินนวัตกรรมแบบหลายมิติหลายวิธี (เช่น Time-on-Task, Retention, Fidelity, AIM–IAM–FIM, Accuracy/F1) ยังไม่มีเกณฑ์ผ่านที่เป็นมาตรฐานสากล ระบบเสนอค่าที่นิยมใช้และระบุว่า “ผู้วิจัยกำหนด”</li>
           <li>เลขหน้าในสารบัญของหน้าจอและการพิมพ์ / PDF จากเบราว์เซอร์เป็นค่าประมาณ เลขหน้าที่ถูกต้องได้จากการอัปเดตสารบัญในไฟล์ Word</li>
@@ -1795,15 +1851,91 @@ function zq(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,
   if(p>1-pl)return -zq(1-p);q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);}
 const fmtA=a=>String(+(+a).toFixed(4)).replace(/^0\./,'.');
 const ES_LEVELS=[['small','ขนาดเล็ก',.2],['medium','ขนาดปานกลาง',.5],['large','ขนาดใหญ่',.8],['custom','จากงานวิจัยที่เกี่ยวข้อง/การวิเคราะห์อภิมาน',null]];
-/* Normal approximation with Guenther's correction (agrees with G*Power within ±1 for t/F tests used here) */
-function powerN(xd,dir,d,pw,att,alpha=.05){
+/* ═══ Exact a priori power analysis — the G*Power 3.1 method (Faul et al., 2007, 2009) ═══
+   Power is computed from the central and noncentral t / F distributions, and n is increased until the
+   actual power reaches the target, exactly as G*Power's "A priori" analysis does. */
+function lgam(x){const g=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];
+  let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const c of g)s+=c/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(x,a,b){const E=1e-15,TINY=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<TINY)d=TINY;d=1/d;let h=d;
+  for(let m=1;m<=3000;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<TINY)d=TINY;c=1+aa/c;if(Math.abs(c)<TINY)c=TINY;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<TINY)d=TINY;c=1+aa/c;if(Math.abs(c)<TINY)c=TINY;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<E)break;}
+  return h;}
+/* regularised incomplete beta I_x(a,b) */
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)?bt*betacf(x,a,b)/a:1-bt*betacf(1-x,b,a)/b;}
+/* standard normal CDF via erfc (Chebyshev fit, |error| < 1.2e-7): Φ(z) = 1 − ½·erfc(z/√2) */
+function ncdf(z){const x=Math.abs(z)/Math.SQRT2,t=1/(1+.5*x);
+  const e=t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));
+  return z>=0?1-.5*e:.5*e;}
+function tcdf(t,df){const x=df/(df+t*t),p=.5*ibeta(x,df/2,.5);return t>0?1-p:p;}
+function fcdf(x,d1,d2){return x<=0?0:ibeta(d1*x/(d1*x+d2),d1/2,d2/2);}
+function qinv(cdf,p,lo,hi){for(let i=0;i<200;i++){const m=(lo+hi)/2;if(cdf(m)<p)lo=m;else hi=m;if(hi-lo<1e-10)break;}return (lo+hi)/2;}
+const tinv=(p,df)=>qinv(t=>tcdf(t,df),p,-200,200),finv=(p,d1,d2)=>qinv(x=>fcdf(x,d1,d2),p,0,1e4);
+/* noncentral t CDF — Lenth (1989) algorithm AS 243 */
+function nctcdf(t,df,del){
+  if(t<0)return 1-nctcdf(-t,df,-del);
+  const x=t*t/(t*t+df);if(x<=0)return ncdf(-del);
+  const lambda=del*del;let p=.5*Math.exp(-.5*lambda),q=Math.sqrt(2/Math.PI)*p*del,s=.5-p,a=.5,b=.5*df;
+  const rxb=Math.pow(1-x,b),albeta=Math.log(Math.sqrt(Math.PI))+lgam(b)-lgam(.5+b);
+  let xodd=ibeta(x,a,b),godd=2*rxb*Math.exp(a*Math.log(x)-albeta),xeven=1-rxb,geven=b*x*rxb,tnc=p*xodd+q*xeven,en=1;
+  for(;en<=2000;en++){a+=1;xodd-=godd;xeven-=geven;godd*=x*(a+b-1)/a;geven*=x*(a+b-.5)/(a+.5);p*=lambda/(2*en);q*=lambda/(2*en+1);s-=p;tnc+=p*xodd+q*xeven;if(2*s*(xodd-godd)<1e-12)break;}
+  return Math.min(1,Math.max(0,tnc+ncdf(-del)));}
+/* noncentral F CDF — Poisson mixture of incomplete beta functions */
+function ncfcdf(x,d1,d2,lam){if(x<=0)return 0;const y=d1*x/(d1*x+d2),m=lam/2;if(m===0)return ibeta(y,d1/2,d2/2);
+  let sum=0;const top=Math.ceil(m+12*Math.sqrt(m+1)+30);
+  for(let j=0;j<=top;j++){const w=Math.exp(-m+j*Math.log(m)-lgam(j+1));if(w<1e-16&&j>m)break;sum+=w*ibeta(y,d1/2+j,d2/2);}
+  return Math.min(1,sum);}
+/* G*Power test definitions used by the experimental designs */
+const GP_TEST={
+  one:{fam:'t tests',test:'Means: Difference from constant (one sample case)',es:'d'},
+  paired:{fam:'t tests',test:'Means: Difference between two dependent means (matched pairs)',es:'dz'},
+  indep:{fam:'t tests',test:'Means: Difference between two independent means (two groups)',es:'d'},
+  ancova:{fam:'F tests',test:'ANCOVA: Fixed effects, main effects and interactions',es:'f'},
+  anova2:{fam:'F tests',test:'ANOVA: Fixed effects, special, main effects and interactions',es:'f'}};
+/* power of one design at a given size n (per group for t tests, total N for F tests) */
+function gpPower(stat,n,d,tails,alpha,k){
+  if(stat==='one'||stat==='paired'){const df=n-1,del=d*Math.sqrt(n);
+    if(tails==='one'){const tc=tinv(1-alpha,df);return{pw:1-nctcdf(tc,df,del),ncp:del,crit:tc,df};}
+    const tc=tinv(1-alpha/2,df);return{pw:1-nctcdf(tc,df,del)+nctcdf(-tc,df,del),ncp:del,crit:tc,df};}
+  if(stat==='indep'){const df=2*n-2,del=d*Math.sqrt(n/2);
+    if(tails==='one'){const tc=tinv(1-alpha,df);return{pw:1-nctcdf(tc,df,del),ncp:del,crit:tc,df};}
+    const tc=tinv(1-alpha/2,df);return{pw:1-nctcdf(tc,df,del)+nctcdf(-tc,df,del),ncp:del,crit:tc,df};}
+  /* F tests: numerator df 1 (treatment effect); ANCOVA has 1 covariate */
+  const f=d/2,cov=stat==='ancova'?1:0,df1=1,df2=n-k-cov,lam=f*f*n,fc=finv(1-alpha,df1,df2);
+  return{pw:1-ncfcdf(fc,df1,df2,lam),ncp:lam,crit:fc,df1,df2};
+}
+/* Cohen's d from the means and pooled S.D. of a related study */
+function calcES(){const m1=parseFloat($('esM1').value),m2=parseFloat($('esM2').value),sd=parseFloat($('esSD').value);
+  if(isFinite(m1)&&isFinite(m2)&&sd>0)$('esCustom').value=Math.abs((m1-m2)/sd).toFixed(2);updateSampling();}
+const f4=v=>Number(v).toFixed(4);
+/* The G*Power input/output protocol for the chosen design, plus the adjustments applied after it */
+function gpRows(P,M){const g=P.gp,es=g.es==='f'?`Effect size f = ${f4(P.f)}`:`Effect size ${g.es} = ${f4(P.d)}`;
+  const inp=[['Type of power analysis','A priori: Compute required sample size – given α, power, and effect size'],...(P.F?[]:[['Tail(s)',P.tails==='one'?'One':'Two']]),[es.split(' = ')[0],es.split(' = ')[1]],['α err prob',fmtA(P.alpha)+(M.k>1?` (Bonferroni ${fmtA(M.a0)}/${M.k})`:'')],['Power (1 − β err prob)',P.pw.toFixed(2)],
+    ...(P.F?[['Numerator df','1'],['Number of groups',String(P.k)],...(g.test.startsWith('ANCOVA')?[['Number of covariates','1']]:[])]:P.one?[]:[['Allocation ratio N2/N1','1']])];
+  const out=P.F?[['Noncentrality parameter λ',f4(g.ncp)],['Critical F',f4(g.crit)],['Numerator df',String(g.df1)],['Denominator df',String(g.df2)],['Total sample size',String(P.N)],['Actual power',f4(P.actual)]]
+    :[['Noncentrality parameter δ',f4(g.ncp)],['Critical t',f4(g.crit)],['Df',String(g.df)],...(P.one?[]:[['Sample size group 1',String(P.per)],['Sample size group 2',String(P.per)]]),['Total sample size',String(P.N)],['Actual power',f4(P.actual)]];
+  return{inp,out};}
+function gpProtocolHtml(P,M){const g=P.gp,R=gpRows(P,M),row=([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+  const steps=[`G*Power: <b>${P.F?P.N:P.one?P.per:P.per*2}</b> คน${P.k>1?` (${P.per} คนต่อกลุ่ม)`:''}`];
+  if(P.deff>1)steps.push(`× DEFF ${P.deff.toFixed(2)} = <b>${P.perD}</b> คน${P.k>1?'ต่อกลุ่ม':''}`);
+  if(P.att>0)steps.push(`÷ (1 − ${Math.round(P.att*100)}%) = <b>${P.adj}</b> คน${P.k>1?'ต่อกลุ่ม':''}`);
+  return `<div class="kv"><b>ขนาดที่ใช้จริง</b><span><span class="pw-n">${P.adj}</span> คน${P.k>1?`ต่อกลุ่ม (รวม ${P.total} คน, ${P.k} กลุ่ม)`:''}</span>
+      <b>ขั้นการคำนวณ</b><span>${steps.join(' → ')}</span>
+      <b>ความแม่นยำ</b><span>คำนวณแบบเดียวกับ G*Power 3.1 (การแจกแจง ${P.F?'F':'t'} แบบ noncentral) · Actual power = ${f4(P.actual)}</span></div>
+    <details class="gp-box"><summary>ค่าที่ใช้ใส่ในโปรแกรม G*Power 3.1 (ตรวจสอบซ้ำได้)</summary>
+      <table class="gp-tab"><tbody><tr><th colspan="2">Test family: ${g.fam} · Statistical test: ${g.test}</th></tr><tr><th colspan="2">Input parameters</th></tr>${R.inp.map(row).join('')}<tr><th colspan="2">Output parameters</th></tr>${R.out.map(row).join('')}</tbody></table></details>`;}
+/* smallest n reaching the target power (searched like G*Power: total N for F tests, n per group for t tests) */
+function powerN(xd,dir,d,pw,att,alpha=.05,deff=1){
   const S=STATS[xd.stat];if(!S.n||!(d>0))return null;
-  const F=!S.t,tails=F?'two':dir,za=zq(1-(tails==='one'?alpha:alpha/2)),zb=zq(pw),k=xd.rows.length;
-  const one=['one','paired'].includes(xd.stat);
-  let per=one?Math.pow((za+zb)/d,2)+za*za/2:2*Math.pow((za+zb)/d,2)+za*za/4;
-  per=Math.ceil(per);if(xd.stat==='anova2')per=Math.ceil(per*2/k);
-  const adj=Math.ceil(per/(1-att));
-  return{per,adj,k,total:adj*k,tails,F,d,f:d/2,pw,att,one,alpha,za};
+  const F=!S.t,tails=F?'two':dir,k=xd.rows.length,one=['one','paired'].includes(xd.stat),GP=GP_TEST[xd.stat];
+  let n=F?k+2:2,r=gpPower(xd.stat,n,d,tails,alpha,k);
+  /* coarse doubling then linear step keeps the search fast for small effect sizes */
+  let lo=n;while(r.pw<pw&&n<100000){lo=n;n=n*2;r=gpPower(xd.stat,n,d,tails,alpha,k);}
+  let a=lo,b=n;while(b-a>1){const m=Math.floor((a+b)/2),rm=gpPower(xd.stat,m,d,tails,alpha,k);if(rm.pw>=pw)b=m;else a=m;}
+  n=b;r=gpPower(xd.stat,n,d,tails,alpha,k);
+  const N=F?n:one?n:n*2,per=F?Math.ceil(n/k):n;               /* G*Power total sample size and size per group */
+  const perD=Math.ceil(per*deff),adj=Math.ceil(perD/(1-att));
+  return{per,perD,adj,k,total:adj*k,N,tails,F,d,f:d/2,pw,att,one,alpha,deff,gp:{...GP,...r,n},actual:r.pw};
 }
 const SAMPLING=[
   {id:'cluster',lb:'การสุ่มแบบกลุ่ม (Cluster Random Sampling)',prob:true,hint:'สุ่มห้องเรียนทั้งห้อง เหมาะกับบริบทโรงเรียนที่ไม่สามารถแยกผู้เรียนออกจากห้องเดิมได้'},
@@ -2249,6 +2381,8 @@ const REFS={
   rogers:{t:'Rogers, 2003',r:'Rogers, E. M. (2003). <em>Diffusion of innovations</em> (5th ed.). Free Press.'},
   rovinelli:{t:'Rovinelli & Hambleton, 1977',r:'Rovinelli, R. J., & Hambleton, R. K. (1977). On the use of content specialists in the assessment of criterion-referenced test item validity. <em>Dutch Journal of Educational Research, 2</em>, 49–60.'},
   cronbach:{t:'Cronbach, 1951',r:'Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <em>Psychometrika, 16</em>(3), 297–334. https://doi.org/10.1007/BF02310555'},
+  faul2009:{t:'Faul et al., 2009',r:'Faul, F., Erdfelder, E., Buchner, A., & Lang, A.-G. (2009). Statistical power analyses using G*Power 3.1: Tests for correlation and regression analyses. <em>Behavior Research Methods, 41</em>(4), 1149–1160. https://doi.org/10.3758/BRM.41.4.1149'},
+  hedges2007:{t:'Hedges & Hedberg, 2007',r:'Hedges, L. V., & Hedberg, E. C. (2007). Intraclass correlation values for planning group-randomized trials in education. <em>Educational Evaluation and Policy Analysis, 29</em>(1), 60–87. https://doi.org/10.3102/0162373707299706'},
   wilcoxon:{t:'Wilcoxon, 1945',r:'Wilcoxon, F. (1945). Individual comparisons by ranking methods. <em>Biometrics Bulletin, 1</em>(6), 80–83. https://doi.org/10.2307/3001968'},
   mannwhitney:{t:'Mann & Whitney, 1947',r:'Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. <em>The Annals of Mathematical Statistics, 18</em>(1), 50–60. https://doi.org/10.1214/aoms/1177730491'},
   quade:{t:'Quade, 1967',r:'Quade, D. (1967). Rank analysis of covariance. <em>Journal of the American Statistical Association, 62</em>(320), 1187–1200. https://doi.org/10.1080/01621459.1967.10500925'},
@@ -2386,6 +2520,43 @@ function updateMethodHints(){
     el.textContent=`สังเคราะห์ ${im.short} + ${sd.short} ได้ ${merged.length} ขั้น: ${merged.map(s=>s.en).join(' → ')}`+(inn&&!sw?' · หมายเหตุ: นวัตกรรมที่เลือกไม่ใช่ซอฟต์แวร์':'');
   }
   if($('effList').children.length)updateEffRec();
+  buildTimeline();
+}
+/* ═══ Research timeline: months per R&D phase (auto-allocated by phase role until edited) ═══ */
+const TL_W={needs:2,dev:3,trial:2.5,eval:1.5};
+let tlTouched=false,tlDesign=null;
+function tlAlloc(P,total){
+  const w=P.map(p=>TL_W[p.role]||2),sw=w.reduce((a,b)=>a+b,0),spare=total-P.length;
+  /* every phase gets 1 month, the rest is shared by weight (largest remainder) */
+  const raw=w.map(x=>x/sw*spare),m=raw.map(Math.floor);let left=spare-m.reduce((a,b)=>a+b,0);
+  raw.map((x,i)=>[x-m[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){m[i]++;left--;}});
+  return m.map(x=>x+1);
+}
+function tlMonth(abs,yr){return `${TH_MON[abs%12]}${yr?' '+(Math.floor(abs/12)+543):''}`;}
+function tlRange(a,b){const ya=Math.floor(a/12),yb=Math.floor(b/12);
+  return a===b?tlMonth(a,1):ya===yb?`${tlMonth(a)}–${tlMonth(b,1)}`:`${tlMonth(a,1)}–${tlMonth(b,1)}`;}
+function buildTimeline(reset){
+  const D=RD_DESIGNS.find(x=>x.id===$('design').value);if(!D)return;
+  const P=D.phases,list=$('tlList');
+  if(!$('tlStart').value){const d=new Date();d.setMonth(d.getMonth()+1);$('tlStart').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;}
+  if(reset||tlDesign!==D.id||list.children.length!==P.length)tlTouched=false;
+  if(!tlTouched){
+    const total=Math.min(60,Math.max(P.length,parseInt($('tlTotal').value,10)||12)),m=tlAlloc(P,total);
+    list.innerHTML=P.map((p,i)=>`<div class="tl-row"><span><b>${D.unit} ${i+1}</b> ${p.c}<small data-tlr="${i}"></small></span><input type="number" class="input" min="1" max="36" step="1" value="${m[i]}" data-tl="${i}" oninput="tlTouched=true;buildTimeline()" aria-label="จำนวนเดือนของ${D.unit} ${i+1}"></div>`).join('');
+    tlDesign=D.id;
+  }
+  const T=readTimeline();if(!T)return;
+  T.phases.forEach((p,i)=>{const s=list.querySelector(`[data-tlr="${i}"]`);if(s)s.textContent=`${tlMonths(p)} · ${p.range}`;});
+  if(tlTouched)$('tlTotal').value=T.total;
+  $('tlHint').textContent=`รวม ${T.total} เดือน (${T.range})${tlTouched?' · ปรับเองแล้ว':' · ระบบแบ่งเวลาตามลักษณะของแต่ละ'+D.noun+' (แก้ไขจำนวนเดือนได้)'}`;
+}
+function readTimeline(){
+  const D=RD_DESIGNS.find(x=>x.id===$('design').value);if(!D)return null;
+  const [y,mo]=($('tlStart').value||'').split('-').map(Number);if(!y)return null;
+  const s0=y*12+mo-1,ins=[...$('tlList').querySelectorAll('[data-tl]')];
+  const m=ins.length===D.phases.length?ins.map(i=>Math.max(1,parseInt(i.value,10)||1)):tlAlloc(D.phases,12);
+  let c=0;const phases=m.map(n=>{const from=c+1;c+=n;return{months:n,from,to:c,range:tlRange(s0+from-1,s0+c-1)};});
+  return{phases,total:c,range:tlRange(s0,s0+c-1)};
 }
 function notationTable(xd,cls='ntab'){return `<table class="${cls}">${xd.rows.map((row,i)=>`<tr class="${xd.dash&&i>0?'dash':''}"><td class="g">${row[0]}</td>${row.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;}
 function updateExpPreview(){
@@ -2447,12 +2618,15 @@ function buildSampling(){
 function readSampling(){
   const xd=EXP_DESIGNS.find(x=>x.id===$('expDesign').value),dir=$('hypDir').value,es=$('esLevel').value;
   const d=es==='custom'?parseFloat($('esCustom').value):ES_LEVELS.find(x=>x[0]===es)[2];
-  const pw=+$('pwLevel').value,att=+$('attLevel').value,N=parseInt($('svyN').value,10),k=getGoals().length;
-  const alpha=k>1&&xd.stat!=='ts'?+(0.05/k).toFixed(4):.05;
+  const pw=+$('pwLevel').value,att=+$('attLevel').value,N=parseInt($('svyN').value,10),k=getGoals().length,a0=+$('alLevel').value||.05;
+  const alpha=k>1&&xd.stat!=='ts'?+(a0/k).toFixed(4):a0;
+  /* design effect only for cluster / multi-stage sampling of intact classes */
+  const cl=['cluster','multistage'].includes($('smpMethod').value),dm=Math.max(2,parseInt($('deffM').value,10)||30),rho=cl?+$('deffRho').value:0,deff=+(1+(dm-1)*rho).toFixed(3);
   const tg=SMP_MODE==='target',g=xd.stat==='anova2'?xd.rows.length:xd.ctrl?xd.rows.length:1,tn=Math.max(1,parseInt($('tgN').value,10)||0);
   /* in target-group mode P carries the actual group size, so every later sentence and table uses the real n */
-  const P=tg?{tg:true,per:tn,adj:tn,total:tn*g,k:g,att:0}:powerN(xd,dir,d,pw,att,alpha);
-  return{es,d,pw,att,k,P,tg,tgN:tn,tgDesc:$('tgDesc').value.trim(),tgM:TG_METHODS.find(s=>s.id===$('tgMethod').value)||TG_METHODS[0],
+  const P=tg?{tg:true,per:tn,adj:tn,total:tn*g,k:g,att:0}:powerN(xd,dir,d,pw,att,alpha,deff);
+  const pN=parseInt($('popN').value,10),pR=parseInt($('popRooms').value,10);
+  return{es,d,pw,att,k,P,tg,a0,rho,dm,deff,tgN:tn,popN:pN>1?pN:null,popRooms:pR>0?pR:null,tgDesc:$('tgDesc').value.trim(),tgM:TG_METHODS.find(s=>s.id===$('tgMethod').value)||TG_METHODS[0],
     smp:SAMPLING.find(s=>s.id===$('smpMethod').value),asg:ASSIGN.find(s=>s.id===$('asgMethod').value),
     svy:SURVEY_N.find(s=>s.id===$('svyMethod').value),N:N>0?N:null,sn:surveyN($('svyMethod').value,N)};
 }
@@ -2473,20 +2647,35 @@ function updateSampling(touched){
     sh.classList.toggle('warn',M.tgN<10);sh.textContent=w.join(' · ');
   }
   else{
+  $('deffWrap').classList.toggle('hidden',!['cluster','multistage'].includes($('smpMethod').value));
   $('pwPreview').innerHTML=!S.n?'แบบแผนอนุกรมเวลาไม่ใช้ Power Analysis แบบทั่วไป ให้กำหนดจำนวนครั้งของการวัดก่อนและหลังการทดลองอย่างน้อยช่วงละ 4 ครั้ง':
-    !P?'<span style="color:var(--warn)">กรุณาระบุค่า Cohen’s d ที่มากกว่า 0</span>':
-    `<div class="kv"><b>ขนาดที่คำนวณได้</b><span><span class="pw-n">${P.per}</span> คน${P.k>1?'ต่อกลุ่ม':''} → เผื่อสูญหาย <b>${P.adj}</b> คน${P.k>1?`ต่อกลุ่ม (รวม ${P.total} คน, ${P.k} กลุ่ม)`:''}</span>
-      <b>สถิติ</b><span>${S.short}</span>
-      <b>พารามิเตอร์</b><span>${P.F?`f = ${P.f.toFixed(3)} (d = ${P.d.toFixed(2)})`:`d = ${P.d.toFixed(2)}`}, α = ${fmtA(P.alpha)}${M.k>1?` (Bonferroni .05/${M.k})`:''} (${P.tails==='one'?'ทางเดียว':'สองทาง'}), 1 − β = ${P.pw.toFixed(2)}</span></div>`;
+    !P?'<span style="color:var(--warn)">กรุณาระบุค่า Cohen’s d ที่มากกว่า 0</span>':gpProtocolHtml(P,M);
   const w=[];
   if(xd.rand&&['cluster','multistage'].includes(M.smp.id))w.push('แบบแผนเชิงทดลองแท้ต้องสุ่มผู้เรียนรายบุคคลเข้ากลุ่ม หากใช้ห้องเรียนเดิมทั้งห้องจะกลายเป็นแบบแผนกึ่งทดลอง');
   if(!M.smp.prob)w.push('การเลือกแบบเจาะจงไม่เป็นไปตามข้อตกลงของสถิติอนุมาน ควรอภิปรายเป็นข้อจำกัดของการวิจัย');
   if(M.smp.id==='cluster'&&P&&P.k>0)w.push(`ตรวจสอบว่าห้องเรียนที่สุ่มได้มีผู้เรียนไม่น้อยกว่า ${P.adj} คน`);
+  const pc=popCheck(M),ph=$('popHint');
+  ph.classList.toggle('warn',!!(pc&&(pc.over||pc.roomsShort)));
+  ph.innerHTML=!M.popN?'ระบุจำนวนประชากรเพื่อตรวจสอบว่าประชากรมีขนาดเพียงพอ และใช้เขียนหัวข้อประชากรในบทที่ 1 และบทที่ 3':
+    !pc?`ประชากร ${M.popN.toLocaleString()} คน${M.popRooms?` จาก ${M.popRooms} ห้องเรียน`:''}`:
+    pc.over?`ประชากร ${M.popN.toLocaleString()} คน น้อยกว่าขนาดที่ต้องการ ${P.total} คน จึงสุ่มตัวอย่างไม่ได้ ควรใช้ประชากรทั้งหมด หรือ <a href="#" onclick="setSmpMode('target');return false">เปลี่ยนเป็นกลุ่มเป้าหมาย</a>`:
+    `ประชากร ${M.popN.toLocaleString()} คน${M.popRooms?` (${M.popRooms} ห้องเรียน)`:''} · กลุ่มตัวอย่าง ${P.total} คน คิดเป็นร้อยละ ${pc.pct} ของประชากร`+
+    (pc.rooms?` · ใช้ประมาณ ${pc.rooms} ห้องเรียน${pc.roomsShort?` แต่ประชากรมีเพียง ${M.popRooms} ห้อง ควรลดขนาดผู้เรียนต่อห้อง (m) หรือเพิ่มประชากร`:''}`:'')+
+    ' · G*Power คำนวณภายใต้ข้อตกลงว่าประชากรมีขนาดใหญ่ จึงไม่ปรับลดขนาดตัวอย่างตามจำนวนประชากร';
   const sh=$('smpHint');sh.classList.toggle('warn',w.length>0&&(xd.rand&&['cluster','multistage'].includes(M.smp.id)||!M.smp.prob));
   sh.textContent=[M.smp.hint,...w].join(' · ');
   }
   $('svyHint').innerHTML=M.sn?`ได้ขนาดตัวอย่างอย่างน้อย <b>${M.sn}</b> คน จากประชากร ${M.N.toLocaleString()} คน แล้วสุ่มแบบแบ่งชั้นตามสัดส่วน`:'ระบุจำนวนประชากรเพื่อคำนวณขนาดตัวอย่าง (ถ้าไม่ระบุ ระบบจะเว้นช่องว่างไว้ให้กรอก)';
 }
+/* Population check for sample mode: share of the population sampled, whether N is large enough,
+   and how many intact classes a cluster sample needs. No finite-population correction: G*Power's
+   power analysis for hypothesis tests assumes an effectively infinite population. */
+function popCheck(M){
+  const P=M.P;if(M.tg||!M.popN||!P||!P.total)return null;
+  const cl=['cluster','multistage'].includes((M.smp||{}).id),rooms=cl?Math.ceil(P.total/M.dm):0;
+  return{over:P.total>M.popN,pct:(P.total/M.popN*100).toFixed(1),rooms,roomsShort:!!(rooms&&M.popRooms&&rooms>M.popRooms)};
+}
+function popText(M){return `${M.popRooms?`${M.popRooms} ห้องเรียน `:'จำนวน..... ห้องเรียน '}รวม ${M.popN?M.popN.toLocaleString():'.....'} คน`;}
 /* Sentence used in Chapter 1 scope and the trial-phase sample description */
 function sampleSummary(r){
   const M=r.SM,P=M.P,xd=r.xd,unit=xd.ctrl||xd.rows.length>1?`${xd.rows.length} กลุ่ม`:'1 กลุ่ม';
@@ -2502,17 +2691,24 @@ const EFF_DEFAULT=['e1e2','ei','cvi'];
 function buildEff(){
   $('effList').innerHTML=EFF_GROUPS.map(([g,th,en],gi)=>{const ms=EFF_METHODS.filter(m=>m.grp===g);
     return `<details class="eff-grp" data-g="${g}"${gi<3?' open':''}><summary><b class="eff-no">${String(gi+1).padStart(2,'0')}</b><span class="eff-gt">${th}<i>${en}</i></span><span class="eff-cnt"><b data-cnt="${g}">0</b>/${ms.length}</span></summary>`+
-    ms.map(m=>`<label class="eff"><input type="checkbox" value="${m.id}" onchange="updateEffHint()"${EFF_DEFAULT.includes(m.id)?' checked':''}>
+    ms.map(m=>`<label class="eff"><input type="checkbox" value="${m.id}" onchange="effManual()"${EFF_DEFAULT.includes(m.id)?' checked':''}>
       <span class="eff-t">${m.name.replace(/ \(.*\)$/,'')} <small>${m.en}</small><span class="eff-rec-tag hidden" data-rec="${m.id}">แนะนำ</span></span>
       <span class="eff-b">${m.brief}</span><span class="eff-c">${(m.refs||[m.ref]).map(k=>REFS[k].t).join('; ')}</span></label>`).join('')+`</details>`;}).join('');
 }
+/* Methods follow the recommendation automatically (design, ID/SD model, innovation, level) until the user ticks or
+   unticks one; "ใช้ชุดที่แนะนำ" switches back to automatic mode */
+let effTouched=false;
 function updateEffRec(){
   const inn=INNS.find(x=>x.id===$('innovation').value);
   effRec=effRecommend($('design').value,$('idModel').value,inn&&inn.sw?'sw':$('sdModel').value);
+  /* young children cannot self-report usability: leave those methods to the researcher's choice */
+  if($('level').value==='early'){effRec.delete('sus');effRec.delete('task_iso');}
   document.querySelectorAll('[data-rec]').forEach(t=>t.classList.toggle('hidden',!effRec.has(t.dataset.rec)));
+  if(!effTouched)document.querySelectorAll('#effList input').forEach(i=>i.checked=effRec.has(i.value));
   updateEffHint();
 }
-function useRecommendedEff(){document.querySelectorAll('#effList input').forEach(i=>i.checked=effRec.has(i.value));updateEffHint();}
+function useRecommendedEff(){effTouched=false;updateEffRec();}
+function effManual(){effTouched=true;updateEffHint();}
 function updateEffHint(){
   const sel=effSelected(),el=$('effHint'),w=[];
   if(!sel.length)w.push('ยังไม่ได้เลือก ระบบจะใช้ E1/E2 เป็นค่าเริ่มต้น');
@@ -2527,7 +2723,8 @@ function updateEffHint(){
   const dims=EFF_GROUPS.filter(([g])=>ms.some(m=>m.grp===g)).length;
   if(sel.length&&dims<3)w.push(`ครอบคลุม ${dims} จาก 8 มิติ แนะนำอย่างน้อย 3 มิติ (ประสิทธิภาพ ประสิทธิผล และคุณภาพ) ตามแนวคิดการประเมินแบบหลายมิติ`);
   el.classList.toggle('warn',w.length>0);
-  el.innerHTML=w.length?w.join(' · '):`เลือก ${sel.length} วิธี ครอบคลุม ${dims} จาก 8 มิติ: ${ms.map(m=>m.lb).join(', ')}`;
+  const mode=effTouched?'ปรับเองแล้ว':'ระบบเลือกให้อัตโนมัติตามแบบแผนที่เลือก (ปรับเองได้)';
+  el.innerHTML=w.length?w.join(' · '):`${mode} · เลือก ${sel.length} วิธี ครอบคลุม ${dims} จาก 8 มิติ: ${ms.map(m=>m.lb).join(', ')}`;
   $('f-eff').classList.toggle('ok',sel.length>0);
 }
 function validate(){
@@ -2638,7 +2835,7 @@ function generate(){
     const rqSub=[XT.rq,...(MV.rel?[MV.rel.rq(MV.pTxt,goal)]:[])];
     const OB=buildObjectives(design,{inn,theo,lvP,goal,EF,XT,objSub,rqSub});
     const objs=OB.map(o=>o.t);
-    CR={sw:!!(INNS.find(x=>x.id===iid)||{}).sw,titles,objs,objSub,OB,theo,inn,goal,goals,MV,lv,lvP,lvId,sub,ST,prob,con,E,design,idm,sdm,xd,dir,ctrl,XT,S:STATS[xd.stat],EF,effLb:EF.lb,effAct:EF.act,SM:readSampling()};
+    CR={sw:!!(INNS.find(x=>x.id===iid)||{}).sw,titles,objs,objSub,OB,theo,inn,goal,goals,MV,lv,lvP,lvId,sub,ST,prob,con,E,design,idm,sdm,xd,dir,ctrl,XT,S:STATS[xd.stat],EF,effLb:EF.lb,effAct:EF.act,SM:readSampling(),TL:readTimeline()};
     CR.merged=integrate(idm,sdm).map(s=>({...s,d:stepDesc(s.tag,CR)}));
     renderRes(CR);
     $('loadState').classList.add('hidden');
@@ -2784,6 +2981,101 @@ function synthFig(idm,sdm,M){
   <g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="10" y="10" width="${LW}" height="${A.h}"/><rect x="10" y="${botY}" width="${LW}" height="${B.h}"/><rect x="${RX}" y="${rY0}" width="${RW}" height="${R.h}"/></g>
   <g fill="none" stroke-width="1.8">${lines}</g>
   <g fill="currentColor" font-size="16.5">${A.svg}${B.svg}${R.svg}</g></svg></figure>`;
+}
+/* ═══ Chapter 3: R&D operational framework (phase → activities → results, with timeline and decision loop) ═══ */
+const _seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
+const SUBD={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+function plain(s){return String(s).replace(/<sub>(\d+)<\/sub>/g,(_,d)=>[...d].map(c=>SUBD[c]).join('')).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();}
+/* greedy word wrap for Thai (no spaces) using the browser's word segmenter */
+function wrapTh(s,max,fs,bold){
+  const k=fs/16.5,out=[],NT=/^[^฀-๿\s]+$/,parts=[];let cur='';
+  /* keep runs of Latin letters, digits and punctuation together (E.I., ISO 9241-11) */
+  (_seg?[..._seg.segment(s)].map(x=>x.segment):s.split(/(?<=\s)/)).forEach(g=>{if(parts.length&&NT.test(g)&&NT.test(parts[parts.length-1]))parts[parts.length-1]+=g;else parts.push(g);});
+  parts.forEach(p=>{if(cur&&tw(cur+p,bold)*k>max){out.push(cur.trim());cur=p.trimStart();}else cur+=p;});
+  if(cur.trim())out.push(cur.trim());return out;
+}
+/* result of each phase, shared by the summary table and the framework figure */
+function phaseOut(r,p,i){
+  const P=r.design.phases,first=P.findIndex(x=>x.role===p.role)===i;
+  return({needs:`ข้อมูลพื้นฐาน ความต้องการจำเป็น และแนวทางการพัฒนา${r.inn}`,
+    dev:first?`(ร่าง) ${r.inn}ที่ผ่านการตรวจสอบคุณภาพ (IOC) และมีประสิทธิภาพตามเกณฑ์ (${r.effLb})`:`${r.inn}ฉบับปรับปรุง`,
+    trial:first?`${r.inn}ที่ผ่านการทดลองใช้ และผลการเปรียบเทียบ${r.goal}ของ${r.lvP}`:`ผลการทดลองใช้${r.inn}ในสภาพจริง`,
+    eval:`${r.inn}ฉบับสมบูรณ์ และผลความพึงพอใจของ${r.lvP}`})[p.role]||ROLE[p.role].out;
+}
+function phaseActs(r,p,i){
+  const P=r.design.phases,M=r.SM,n=M.P&&M.P.total,who=M.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง';
+  const a=p.a.map(x=>fill(x,r).replace(/กับกลุ่มตัวอย่าง$/,`กับ${who}${n?` จำนวน ${n} คน`:''}`));
+  if(p.role==='dev'&&P.findIndex(x=>x.role==='dev')===i)a.push(`พัฒนาตามขั้นตอน ${devLabel(r)} (${r.merged.length} ขั้นตอน)`);
+  return a;
+}
+function tlMonths(p){return p.from===p.to?`เดือนที่ ${p.from}`:`เดือนที่ ${p.from}–${p.to}`;}
+function rdFrameFig(r,n){
+  const D=r.design,P=D.phases,TL=r.TL,FS=15,LH=22,PAD=14,HH=46,MAXH=1450;
+  const PX=10,PW=180,AX=234,AW=360,OX=638,OW=228,G=46,BL='#2f6fbf',YL='#f2c14e',YS='#b8901f',GR='#3a9a4b';
+  /* lay out the content of every phase row first */
+  const rows=P.map((p,i)=>{
+    const rd=/^(Research|Development)\s*(\d+):\s*([RD]\d+)$/.exec(p.c),ph=[[`${D.unit} ${i+1}`,1]];
+    if(rd)ph.push([rd[1]==='Research'?'การวิจัย':'การพัฒนา',1],[`(${rd[1]} : ${rd[3]})`,0]);
+    else{wrapTh(fill(p.t,r),PW-20,FS,1).forEach(l=>ph.push([l,1]));wrapTh(`(${p.c})`,PW-20,FS,0).forEach(l=>ph.push([l,0]));}
+    const tp=TL&&TL.phases[i];if(tp)ph.push([`${tlMonths(tp)} (${tp.months} เดือน)`,0,1],[tp.range,0,1]);
+    const al=[];phaseActs(r,p,i).map(plain).forEach((a,j)=>wrapTh(a,AW-2*PAD-22,FS).forEach((l,k)=>al.push([k?'':`${j+1}.`,l])));
+    const ol=wrapTh(plain(phaseOut(r,p,i)),OW-2*PAD,FS);
+    return{ph,al,ol,h:Math.max(ph.length,al.length,ol.length)*LH+2*PAD};
+  });
+  const fl=wrapTh(`${r.inn}ตามแนวคิด${r.theo} เพื่อพัฒนา${r.goal}ของ${r.lvP} ฉบับสมบูรณ์ สามารถนำไปใช้และเผยแพร่ต่อไป`,OX+OW-AX-40,FS,1);
+  const tailH=34+88+52+fl.length*LH+2*PAD+10;
+  /* split long designs (e.g. 10 steps) into page-sized parts so the figure stays legible in Word */
+  /* fewest parts with an even number of rows each, every part within one page */
+  let parts;
+  for(let k=1;k<=rows.length;k++){
+    const per=Math.ceil(rows.length/k),ps=[];for(let i=0;i<rows.length;i+=per)ps.push(rows.map((_,j)=>j).slice(i,i+per));
+    parts=ps;if(ps.every((idx,q)=>10+HH+28+idx.reduce((a,i)=>a+rows[i].h+G,0)+(q===ps.length-1?tailH:0)<=MAXH))break;
+  }
+  const svgPart=(idx,last)=>{
+    const T=[],S=[],A=[];
+    const txt=(x,y,s,o={})=>T.push(`<text x="${x}" y="${y}"${o.mid?' text-anchor="middle"':''}${o.b?' font-weight="700"':''}${o.fill?` fill="${o.fill}"`:''} data-max="${o.max||800}">${esc(s)}</text>`);
+    const box=(x,y,w,h,o={})=>S.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${o.st||'currentColor'}" stroke-width="${o.sw||1.3}"/>`);
+    const yArrow=(x,cy)=>A.push(`<path d="M${x} ${cy-8}h18v-9l17 17l-17 17v-9h-18z" fill="${YL}" stroke="${YS}" stroke-width="1"/>`);
+    const line=(d,c=BL)=>A.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="2" marker-end="url(#rf${c===GR?'G':'B'})"/>`);
+    const down=(cx,y0)=>A.push(`<path d="M${cx-11} ${y0+6}h22v14h10l-21 20l-21-20h10z" fill="${BL}"/>`);
+    let y=10;
+    [['ขั้นตอนการดำเนินการวิจัย',PX,PW],['กิจกรรมการดำเนินการวิจัย',AX,AW],['ผลที่ได้รับจากการวิจัย',OX,OW]].forEach(([s,x,w])=>{box(x,y,w,HH);txt(x+w/2,y+29,s,{mid:1,b:1,max:w-16});});
+    y+=HH+28;let L=null;
+    idx.forEach((i,k)=>{
+      const w=rows[i],ry=y,h=w.h,cy=ry+h/2;L={ry,h};
+      box(PX,ry,PW,h);box(AX,ry,AW,h);box(OX,ry,OW,h);
+      let ty=cy-(w.ph.length*LH)/2+LH-6;w.ph.forEach(([s,b,c])=>{txt(PX+PW/2,ty,s,{mid:1,b,fill:c?BL:null,max:PW-12});ty+=LH;});
+      ty=ry+PAD+LH-6;w.al.forEach(([num,s])=>{if(num)txt(AX+PAD,ty,num,{max:22});txt(AX+PAD+22,ty,s,{max:AW-2*PAD-22});ty+=LH;});
+      ty=cy-(w.ol.length*LH)/2+LH-6;w.ol.forEach(s=>{txt(OX+OW/2,ty,s,{mid:1,max:OW-2*PAD});ty+=LH;});
+      yArrow(PX+PW+5,cy);yArrow(AX+AW+5,cy);
+      y+=h+G;
+      if(k<idx.length-1){down(PX+PW/2,ry+h);line(`M${OX+OW/2} ${ry+h} V${ry+h+G/2} H${AX+AW/2} V${y-2}`);}
+    });
+    let H;
+    if(!last){down(PX+PW/2,L.ry+L.h);txt(PX+PW/2+40,L.ry+L.h+32,`(ต่อ${D.unit} ${idx[idx.length-1]+2} ในภาพถัดไป)`,{fill:BL,max:400});H=L.ry+L.h+46;}
+    else{
+      /* decision: pass → complete innovation; fail → revise and repeat the last phase */
+      const dx=OX+OW/2,dTop=L.ry+L.h+34,dhw=96,dhh=44,dcy=dTop+dhh;
+      line(`M${dx} ${L.ry+L.h} V${dTop-2}`);
+      S.push(`<path d="M${dx} ${dTop}L${dx+dhw} ${dcy}L${dx} ${dcy+dhh}L${dx-dhw} ${dcy}z" fill="#fff" stroke="#d08a3c" stroke-width="1.6"/>`);
+      txt(dx,dcy-4,'พิจารณาผล',{mid:1,max:150});txt(dx,dcy+18,'การประเมิน',{mid:1,max:150});
+      const iw=210,ix=AX+AW/2-iw/2,ih=46;
+      box(ix,dcy-ih/2,iw,ih,{st:GR,sw:2.2});txt(ix+iw/2,dcy+6,'ปรับปรุงแก้ไข',{mid:1,b:1,max:iw-16});
+      line(`M${dx-dhw} ${dcy} H${ix+iw+2}`,GR);txt((dx-dhw+ix+iw)/2,dcy-10,'ไม่ผ่าน',{mid:1,fill:GR,max:80});
+      line(`M${ix} ${dcy} H${PX+PW/2} V${L.ry+L.h+2}`,GR);
+      const fy=dcy+dhh+52,fx=AX,fw=OX+OW-AX,fh=fl.length*LH+2*PAD;
+      line(`M${dx} ${dcy+dhh} V${fy-2}`);txt(dx+12,dcy+dhh+30,'ผ่าน',{fill:BL,max:60});
+      box(fx,fy,fw,fh,{st:BL,sw:2.6});
+      let ty=fy+PAD+LH-6;fl.forEach(s=>{txt(fx+fw/2,ty,s,{mid:1,b:1,max:fw-30});ty+=LH;});
+      H=fy+fh+10;
+    }
+    return `<figure class="synth rdframe"><svg viewBox="0 0 876 ${H}" role="img" aria-label="กรอบการดำเนินการวิจัยตามแบบแผน${esc(plain(D.lb))}">
+  <defs><marker id="rfB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${BL}"/></marker>
+  <marker id="rfG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${GR}"/></marker></defs>
+  <g>${S.join('')}</g><g>${A.join('')}</g><g fill="currentColor" font-size="${FS}">${T.join('')}</g></svg></figure>`;
+  };
+  return parts.map((idx,k)=>svgPart(idx,k===parts.length-1)+
+    `<p class="fcap"><b>ภาพที่ ${n}</b> กรอบการดำเนินการวิจัยตามแบบแผน${D.lb}${parts.length>1?` (ตอนที่ ${k+1}/${parts.length}: ${D.unit} ${idx[0]+1}${idx.length>1?`–${idx[idx.length-1]+1}`:''})`:''}</p>`).join('');
 }
 /* Shrink any SVG label that is wider than its box */
 function fitSvg(root){root.querySelectorAll('text[data-max]').forEach(t=>{t.removeAttribute('textLength');const max=+t.dataset.max;if(t.getComputedTextLength()>max){t.setAttribute('textLength',max);t.setAttribute('lengthAdjust','spacingAndGlyphs');}});}
@@ -3029,7 +3321,7 @@ function devQuality(r,C){
     <li>ข้อมูลจากการทดลองภาคสนาม วิเคราะห์ด้วย${thJoin(EF.ms.map(m=>m.name))} ตามสูตรและเกณฑ์ในตารางที่ ${t}</li></ol>`;
   return[
     ['การตรวจสอบคุณภาพและหาประสิทธิภาพ (Developmental Testing)',`<p class="ind">ผู้วิจัยตรวจสอบคุณภาพและหาประสิทธิภาพของ${inn}อย่างเป็นลำดับขั้น${has('e1e2')?` (${cite('chaiyong')})`:''} ดังนี้</p>${steps.replace('%T%',t)}`],
-    ['วิธีและเกณฑ์การประเมินประสิทธิภาพและประสิทธิผลของนวัตกรรมแบบหลายมิติ',`<p class="ind">ผู้วิจัยประเมินประสิทธิภาพและประสิทธิผลของ${inn}แบบหลายมิติ (Multi-Dimensional Innovation Effectiveness Evaluation) แทนการใช้เกณฑ์ E<sub>1</sub>/E<sub>2</sub> เพียงอย่างเดียว เพื่อให้ได้หลักฐานที่ครอบคลุมทั้งคุณภาพของนวัตกรรม ประสิทธิภาพของกระบวนการ และประสิทธิผลของผลลัพธ์ โดยเลือกใช้ ${EF.ms.length} วิธี ครอบคลุม ${EF.dims.length} จาก 8 มิติของกรอบการประเมิน ได้แก่ ${thJoin(EF.dims.map(g=>`${g[1]} (${g[2]})`))} มีสูตรการคำนวณและเกณฑ์การตัดสิน ดังตารางที่ ${t}</p>${effTable(r,t)}`],
+    ['วิธีและเกณฑ์การประเมินประสิทธิภาพและประสิทธิผลของนวัตกรรมแบบหลายมิติ',`<p class="ind">ผู้วิจัยประเมินประสิทธิภาพและประสิทธิผลของ${inn}แบบหลายมิติ (Multi-Dimensional Innovation Effectiveness Evaluation) แทนการใช้เกณฑ์ E<sub>1</sub>/E<sub>2</sub> เพียงอย่างเดียว เพื่อให้ได้หลักฐานที่ครอบคลุมทั้งคุณภาพของนวัตกรรม ประสิทธิภาพของกระบวนการ และประสิทธิผลของผลลัพธ์ กรอบการประเมินนี้ผู้วิจัยสังเคราะห์จากแนวคิดเกณฑ์คุณภาพของนวัตกรรมด้านความตรง ความเป็นไปได้ในการใช้ และประสิทธิผล (${cite('nieveen')}) การประเมินระหว่างพัฒนา (${cite('tessmer')}) และการประเมินผลลัพธ์หลายระดับ (${cite('kirkpatrick')}) ร่วมกับวิธีการวัดเฉพาะด้านที่อ้างอิงไว้ในตาราง โดยเลือกใช้ ${EF.ms.length} วิธี ครอบคลุม ${EF.dims.length} จาก 8 มิติ ได้แก่ ${thJoin(EF.dims.map(g=>`${g[1]} (${g[2]})`))} มีสูตรการคำนวณและเกณฑ์การตัดสิน ดังตารางที่ ${t}</p>${effTable(r,t)}`],
     ['เครื่องมือที่ใช้ในการวิจัย',`<ol>${tools.map(x=>`<li>${x}</li>`).join('')}</ol>`],
     ['การวิเคราะห์ข้อมูล',analysis],
     ['ผลที่ได้รับ',`<p class="ind">${inn}ที่ผ่านการตรวจสอบคุณภาพและมีประสิทธิภาพตาม${EF.crit}</p>`]];
@@ -3101,34 +3393,41 @@ function targetBlocks(r){
 function samplingBlocks(r,C){
   if(r.SM.tg)return targetBlocks(r);
   const M=r.SM,P=M.P,S=r.S,xd=r.xd,k=xd.rows.length,cl=['cluster','multistage'].includes(M.smp.id);
-  const pop=`<p class="ind">ประชากร ได้แก่ ${r.lvP} ที่${r.ST.enroll} ภาคเรียนที่..... ปีการศึกษา......... สถานศึกษา........................ จำนวน..... ห้องเรียน รวม..... คน</p>
+  const pop=`<p class="ind">ประชากร ได้แก่ ${r.lvP} ที่${r.ST.enroll} ภาคเรียนที่..... ปีการศึกษา......... สถานศึกษา........................ ${popText(M)}</p>
     <p class="ind">กลุ่มตัวอย่าง ได้แก่ ${sampleSummary(r)}</p>`;
+  const PC=popCheck(M);
   let size;
   if(!S.n)size=`<p class="ind">แบบแผนอนุกรมเวลา (Time-Series Design) ใช้กลุ่มตัวอย่าง 1 กลุ่ม โดยเน้นจำนวนครั้งของการวัด ผู้วิจัยกำหนดการวัดก่อนและหลังการทดลองอย่างน้อยช่วงละ 4 ครั้ง เพื่อให้เห็นแนวโน้มที่คงที่ก่อนการทดลอง และสามารถแยกผลของการทดลองออกจากแนวโน้มเดิมได้ (${cite('shadish')})</p>`;
   else if(!P)size='<p class="ind">ผู้วิจัยกำหนดขนาดกลุ่มตัวอย่างด้วยการวิเคราะห์อำนาจการทดสอบล่วงหน้า (A Priori Power Analysis) จำนวน..... คน</p>';
   else{
     const tp=C.nt(),esTxt={small:'ขนาดเล็กตามเกณฑ์ของ Cohen',medium:'ขนาดปานกลางตามเกณฑ์ของ Cohen ซึ่งเป็นค่าที่นิยมใช้เมื่อยังไม่มีหลักฐานเชิงประจักษ์ที่เฉพาะเจาะจง',large:'ขนาดใหญ่ตามเกณฑ์ของ Cohen',custom:'ค่าขนาดอิทธิพลเฉลี่ยจากงานวิจัยที่เกี่ยวข้องหรือการวิเคราะห์อภิมาน ซึ่งเป็นการกำหนดที่มีหลักฐานเชิงประจักษ์รองรับ'}[M.es];
-    const za=P.tails==='one'?'z<sub>1−α</sub>':'z<sub>1−α/2</sub>';
-    size=`<p class="ind">ผู้วิจัยกำหนดขนาดกลุ่มตัวอย่างด้วยการวิเคราะห์อำนาจการทดสอบล่วงหน้า (A Priori Power Analysis) ซึ่งเป็นวิธีมาตรฐานในระดับสากลที่พิจารณาองค์ประกอบ 4 ประการร่วมกัน ได้แก่ สถิติที่ใช้ทดสอบสมมติฐาน ขนาดอิทธิพลที่คาดหวัง ระดับนัยสำคัญ และอำนาจการทดสอบ (${cite('cohen')}) โดยสถิติที่ใช้คือ ${S.short} กำหนดขนาดอิทธิพลเป็น${esTxt} (${P.F?`f = ${P.f.toFixed(3)} ซึ่งเทียบเท่า d = ${P.d.toFixed(2)}`:`d = ${P.d.toFixed(2)}`}) ระดับนัยสำคัญ α = ${fmtA(P.alpha)}${M.k>1?` (ปรับด้วยวิธีของ Bonferroni = .05/${M.k} เนื่องจากมีตัวแปรตาม ${M.k} ตัว)`:''} ${P.F?'(การทดสอบ F)':`แบบ${P.tails==='one'?'ทางเดียว':'สองทาง'}`} และอำนาจการทดสอบ 1 − β = ${P.pw.toFixed(2)} คำนวณด้วยสูตรการประมาณค่าแบบปกติที่ปรับแก้ (${cite('guenther')}) ดังนี้</p>
-    ${P.one?FM('กรณีกลุ่มเดียวหรือกลุ่มสัมพันธ์',`n = [(${za} + z<sub>1−β</sub>) ÷ d]<sup>2</sup> + ${za}<sup>2</sup> ÷ 2`,['n แทน ขนาดกลุ่มตัวอย่าง',`${za} แทน ค่ามาตรฐานที่ระดับนัยสำคัญ (${P.za.toFixed(3)})`,`z<sub>1−β</sub> แทน ค่ามาตรฐานที่อำนาจการทดสอบ (${zq(P.pw).toFixed(3)})`,'d แทน ขนาดอิทธิพลที่คาดหวัง'])
-      :FM('กรณีเปรียบเทียบระหว่างกลุ่มอิสระ',`n<sub>ต่อกลุ่ม</sub> = 2[(${za} + z<sub>1−β</sub>) ÷ d]<sup>2</sup> + ${za}<sup>2</sup> ÷ 4`,['n<sub>ต่อกลุ่ม</sub> แทน ขนาดตัวอย่างต่อกลุ่ม',`${za} แทน ค่ามาตรฐานที่ระดับนัยสำคัญ (${P.za.toFixed(3)})`,`z<sub>1−β</sub> แทน ค่ามาตรฐานที่อำนาจการทดสอบ (${zq(P.pw).toFixed(3)})`,`d แทน ขนาดอิทธิพลที่คาดหวัง${P.F?' (d = 2f)':''}`])}
-    ${xd.stat==='anova2'?`<p class="ind">สำหรับแบบแผน ${k} กลุ่ม ผลหลักของการทดลองเปรียบเทียบผู้ที่ได้รับและไม่ได้รับการทดลอง (2 ระดับ) จึงนำขนาดตัวอย่างรวมของ 2 ระดับมาแบ่งเท่ากันใน ${k} กลุ่ม</p>`:''}
-    <p class="ind">จากนั้นปรับขนาดเพื่อชดเชยการสูญหายของกลุ่มตัวอย่าง (Attrition) ด้วยสูตร n<sub>adj</sub> = n ÷ (1 − a) เมื่อ a แทนอัตราการสูญหายที่คาดการณ์ (${Math.round(P.att*100)}%) ได้ผลการคำนวณดังตารางที่ ${tp} ซึ่งผู้วิจัยตรวจสอบซ้ำด้วยโปรแกรม G*Power 3.1 (${cite('faul')})</p>
-    <p class="tcap"><b>ตารางที่ ${tp}</b> พารามิเตอร์และผลการวิเคราะห์อำนาจการทดสอบเพื่อกำหนดขนาดกลุ่มตัวอย่าง</p>
+    const g=P.gp,GR=gpRows(P,M),esSym=g.es==='f'?'f':g.es==='dz'?'d<sub>z</sub>':'d',esVal=g.es==='f'?`f = ${P.f.toFixed(3)} (เทียบเท่า d = ${P.d.toFixed(2)})`:`${esSym} = ${P.d.toFixed(2)}`;
+    size=`<p class="ind">ผู้วิจัยกำหนดขนาดกลุ่มตัวอย่างด้วยการวิเคราะห์อำนาจการทดสอบล่วงหน้า (A Priori Power Analysis) ซึ่งเป็นวิธีมาตรฐานในระดับสากลที่พิจารณาองค์ประกอบ 4 ประการร่วมกัน ได้แก่ สถิติที่ใช้ทดสอบสมมติฐาน ขนาดอิทธิพลที่คาดหวัง ระดับนัยสำคัญ และอำนาจการทดสอบ (${cite('cohen')}) โดยสถิติที่ใช้คือ ${S.short} กำหนดขนาดอิทธิพลเป็น${esTxt} (${esVal}) ระดับนัยสำคัญ α = ${fmtA(P.alpha)}${M.k>1?` (ปรับด้วยวิธีของ Bonferroni = ${fmtA(M.a0)}/${M.k} เนื่องจากมีตัวแปรตาม ${M.k} ตัว)`:''} ${P.F?'(การทดสอบ F)':`แบบ${P.tails==='one'?'ทางเดียว':'สองทาง'}`} และอำนาจการทดสอบ 1 − β = ${P.pw.toFixed(2)}</p>
+    <p class="ind">การคำนวณใช้โปรแกรม G*Power 3.1 (${cite('faul')}; ${cite('faul2009')}) ในหมวด ${g.fam} การทดสอบ “${g.test}” ซึ่งคำนวณอำนาจการทดสอบจากการแจกแจง ${P.F?'F':'t'} แบบไม่กลาง (Noncentral ${P.F?'F':'t'} Distribution) โดยตรง แล้วเพิ่มขนาดตัวอย่างจนได้อำนาจการทดสอบจริง (Actual Power) ไม่ต่ำกว่าที่กำหนด ตามหลักการดังนี้</p>
+    ${P.F?FM('อำนาจการทดสอบของการทดสอบ F','1 − β = P(F′ > F<sub>crit</sub>) ; F′ ~ F′(df<sub>1</sub>, df<sub>2</sub>, λ) ; λ = f<sup>2</sup>N',['F<sub>crit</sub> แทน ค่าวิกฤตของการแจกแจง F ที่ระดับนัยสำคัญ α','df<sub>1</sub> แทน องศาอิสระของผลการทดลอง (= 1); df<sub>2</sub> แทน องศาอิสระของความคลาดเคลื่อน (N − จำนวนกลุ่ม'+(g.test.startsWith('ANCOVA')?' − จำนวนตัวแปรร่วม':'')+')','λ แทน พารามิเตอร์ความไม่กลาง (Noncentrality Parameter); f แทน ขนาดอิทธิพล (f = d ÷ 2); N แทน ขนาดตัวอย่างรวม'])
+      :FM('อำนาจการทดสอบของการทดสอบ t',`1 − β = P(T′ ${P.tails==='one'?'> t<sub>crit</sub>':'> t<sub>crit</sub>'}) ${P.tails==='one'?'':'+ P(T′ < −t<sub>crit</sub>)'} ; T′ ~ t′(df, δ) ; ${P.one?`δ = ${esSym}√n ; df = n − 1`:'δ = d√(n ÷ 2) ; df = 2n − 2'}`,[`t<sub>crit</sub> แทน ค่าวิกฤตของการแจกแจง t ที่ระดับนัยสำคัญ α ${P.tails==='one'?'(ทางเดียว)':'(สองทาง, α ÷ 2)'}`,'δ แทน พารามิเตอร์ความไม่กลาง (Noncentrality Parameter)',`${esSym} แทน ขนาดอิทธิพล; n แทน ขนาดตัวอย่าง${P.one?'':'ต่อกลุ่ม'}; df แทน องศาอิสระ`])}
+    ${xd.stat==='anova2'?`<p class="ind">สำหรับแบบแผน ${k} กลุ่ม ผลหลักของการทดลอง (ได้รับ/ไม่ได้รับการทดลอง) มีองศาอิสระ 1 และใช้กลุ่มทั้ง ${k} กลุ่มในการประมาณความคลาดเคลื่อน จึงนำขนาดตัวอย่างรวมมาแบ่งเท่ากันใน ${k} กลุ่ม</p>`:''}
+    <p class="ind">ผลการวิเคราะห์ได้ขนาดตัวอย่างรวม ${P.N} คน${P.k>1?` (${P.per} คนต่อกลุ่ม)`:''} ซึ่งให้อำนาจการทดสอบจริงเท่ากับ ${f4(P.actual)}${P.deff>1?` จากนั้นปรับด้วยผลกระทบของการออกแบบ (Design Effect) เนื่องจากใช้ห้องเรียนเป็นหน่วยการสุ่ม ได้ DEFF = 1 + (m − 1)ρ = 1 + (${M.dm} − 1)(${fmtA(M.rho)}) = ${P.deff.toFixed(2)} (${cite('kish')}; ${cite('hedges2007')}) จึงต้องใช้ ${P.perD} คน${P.k>1?'ต่อกลุ่ม':''}`:''} และปรับเพื่อชดเชยการสูญหายของกลุ่มตัวอย่าง (Attrition) ด้วยสูตร n<sub>adj</sub> = n ÷ (1 − a) เมื่อ a แทนอัตราการสูญหายที่คาดการณ์ (${Math.round(P.att*100)}%) รายละเอียดดังตารางที่ ${tp}</p>
+    <p class="tcap"><b>ตารางที่ ${tp}</b> ค่าพารามิเตอร์และผลการวิเคราะห์อำนาจการทดสอบด้วยโปรแกรม G*Power 3.1</p>
     <table class="bk small"><thead><tr><th style="width:50%">พารามิเตอร์</th><th>ค่าที่กำหนด/ผลการคำนวณ</th></tr></thead><tbody>
-      <tr><td>สถิติที่ใช้ทดสอบ (Statistical Test)</td><td>${S.short}</td></tr>
-      <tr><td>ทิศทางการทดสอบ (Tails)</td><td>${P.F?'การทดสอบ F':P.tails==='one'?'ทางเดียว (One-tailed)':'สองทาง (Two-tailed)'}</td></tr>
-      <tr><td>ขนาดอิทธิพล (Effect Size)</td><td>${P.F?`f = ${P.f.toFixed(3)} (d = ${P.d.toFixed(2)})`:`d = ${P.d.toFixed(2)}`}</td></tr>
-      <tr><td>ระดับนัยสำคัญ (α)</td><td>${fmtA(P.alpha)}${M.k>1?` (Bonferroni .05/${M.k})`:''}</td></tr>
-      <tr><td>อำนาจการทดสอบ (1 − β)</td><td>${P.pw.toFixed(2)}</td></tr>
-      <tr><td>จำนวนกลุ่ม</td><td>${k}</td></tr>
-      <tr><td>ขนาดตัวอย่างที่คำนวณได้</td><td>${P.per} คน${k>1?'ต่อกลุ่ม':''}</td></tr>
-      <tr><td>อัตราการสูญหายที่เผื่อไว้</td><td>${Math.round(P.att*100)}%</td></tr>
-      <tr><td>ขนาดตัวอย่างที่ใช้จริง (ปรับแล้ว)</td><td>${P.adj} คน${k>1?`ต่อกลุ่ม รวม ${P.total} คน`:''}</td></tr>
+      <tr><td>Test family</td><td>${g.fam}</td></tr>
+      <tr><td>Statistical test</td><td>${g.test}</td></tr>
+      <tr><td colspan="2"><b>Input parameters</b></td></tr>
+      ${GR.inp.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
+      <tr><td colspan="2"><b>Output parameters</b></td></tr>
+      ${GR.out.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
+      <tr><td colspan="2"><b>การปรับขนาดตัวอย่าง</b></td></tr>
+      ${P.deff>1?`<tr><td>Design Effect (m = ${M.dm}, ρ = ${fmtA(M.rho)})</td><td>${P.deff.toFixed(2)} → ${P.perD} คน${k>1?'ต่อกลุ่ม':''}</td></tr>`:''}
+      <tr><td>อัตราการสูญหายที่เผื่อไว้ (Attrition)</td><td>${Math.round(P.att*100)}%</td></tr>
+      <tr><td>ขนาดตัวอย่างที่ใช้จริง</td><td>${P.adj} คน${k>1?`ต่อกลุ่ม รวม ${P.total} คน`:''}</td></tr>
+      ${PC?`<tr><td>จำนวนประชากร (N)</td><td>${M.popN.toLocaleString()} คน${M.popRooms?` (${M.popRooms} ห้องเรียน)`:''}</td></tr>
+      <tr><td>สัดส่วนกลุ่มตัวอย่างต่อประชากร (n/N)</td><td>${PC.over?'ประชากรน้อยกว่าขนาดที่ต้องการ':`ร้อยละ ${PC.pct}`}</td></tr>`:''}
     </tbody></table>
+    ${PC?`<p class="ind">${PC.over?`เนื่องจากประชากรมีจำนวน ${M.popN.toLocaleString()} คน ซึ่งน้อยกว่าขนาดตัวอย่างที่ต้องการ ผู้วิจัยจึงศึกษาประชากรทั้งหมด (Census) และรายงานอำนาจการทดสอบที่ลดลงเป็นข้อจำกัดของการวิจัย`
+      :`ขนาดตัวอย่าง ${P.total} คน คิดเป็นร้อยละ ${PC.pct} ของประชากร ${M.popN.toLocaleString()} คน${PC.rooms?` ซึ่งต้องใช้ห้องเรียนประมาณ ${PC.rooms} ห้อง จากทั้งหมด ${M.popRooms||'.....'} ห้อง`:''} ทั้งนี้การวิเคราะห์อำนาจการทดสอบของ G*Power ตั้งอยู่บนข้อตกลงว่าประชากรมีขนาดใหญ่ ผู้วิจัยจึงไม่ปรับลดขนาดตัวอย่างด้วยตัวปรับค่าประชากรจำกัด (Finite Population Correction) ซึ่งเป็นการกำหนดขนาดตัวอย่างแบบปลอดภัย`}</p>`:''}
     ${r.MV.k>1?`<p class="ind">เนื่องจากมีตัวแปรตาม ${r.MV.k} ตัว ผู้วิจัยใช้ระดับนัยสำคัญที่ปรับด้วยวิธีของ Bonferroni ในการคำนวณ เพื่อให้มีอำนาจการทดสอบเพียงพอสำหรับการวิเคราะห์ติดตามผลรายตัวแปร ซึ่งเป็นการประมาณขนาดตัวอย่างแบบปลอดภัย${r.MV.ms?` และตรวจสอบซ้ำด้วยโปรแกรม G*Power ในหมวด MANOVA: Global Effects ทั้งนี้ขนาดตัวอย่างในแต่ละกลุ่มต้องมากกว่าจำนวนตัวแปรตาม และควรไม่น้อยกว่า 20 คนต่อกลุ่มเพื่อความทนทานของการทดสอบพหุตัวแปร (${cite('tabachnick')})`:''}</p>`:''}
     ${xd.stat==='ancova'?'<p class="ind">ทั้งนี้ ตัวแปรร่วม (คะแนนก่อนเรียน) ที่มีความสัมพันธ์กับตัวแปรตามจะช่วยลดความแปรปรวนของความคลาดเคลื่อนและเพิ่มอำนาจการทดสอบ ขนาดตัวอย่างที่คำนวณได้จึงเป็นค่าที่ปลอดภัย (Conservative Estimate)</p>':''}
-    ${cl?FM(`เนื่องจากใช้ห้องเรียนเป็นหน่วยการสุ่ม แต่วิเคราะห์ข้อมูลในระดับผู้เรียน ผู้เรียนในห้องเดียวกันจึงมีความคล้ายคลึงกัน ทำให้ขนาดตัวอย่างประสิทธิผลลดลง ผู้วิจัยจึงพิจารณาผลกระทบของการออกแบบ (Design Effect) (${cite('kish')})`,'DEFF = 1 + (m − 1)ρ ; n<sub>eff</sub> = n ÷ DEFF',['DEFF แทน ผลกระทบของการออกแบบ','m แทน จำนวนผู้เรียนเฉลี่ยต่อห้อง','ρ แทน สหสัมพันธ์ภายในห้องเรียน (Intraclass Correlation)','n<sub>eff</sub> แทน ขนาดตัวอย่างประสิทธิผล (หากต่ำกว่าที่คำนวณได้ ให้เพิ่มจำนวนห้องเรียนหรืออภิปรายเป็นข้อจำกัด)']):''}`;
+    ${cl?FM(`เนื่องจากใช้ห้องเรียนเป็นหน่วยการสุ่ม แต่วิเคราะห์ข้อมูลในระดับผู้เรียน ผู้เรียนในห้องเดียวกันจึงมีความคล้ายคลึงกัน ทำให้ขนาดตัวอย่างประสิทธิผลลดลง ผู้วิจัยจึงพิจารณาผลกระทบของการออกแบบ (Design Effect) (${cite('kish')}; ${cite('hedges2007')})${P.deff>1?' ซึ่งได้นำไปปรับขนาดตัวอย่างแล้วข้างต้น':' ในการวิจัยครั้งนี้ไม่ได้ปรับขนาดตัวอย่างด้วยค่า DEFF (ρ = 0) จึงอภิปรายเป็นข้อจำกัดของการวิจัย และรายงานค่า ICC ที่พบจริงหลังการเก็บข้อมูล'}`,'DEFF = 1 + (m − 1)ρ ; n<sub>DEFF</sub> = n × DEFF',['DEFF แทน ผลกระทบของการออกแบบ','m แทน จำนวนผู้เรียนเฉลี่ยต่อห้อง','ρ แทน สหสัมพันธ์ภายในห้องเรียน (Intraclass Correlation) ซึ่งงานวิจัยด้านผลสัมฤทธิ์มักพบค่าประมาณ .05–.25','n<sub>DEFF</sub> แทน ขนาดตัวอย่างที่ต้องใช้เมื่อสุ่มเป็นห้องเรียน']):''}`;
   }
   const ST=samplingSteps(r);
   const smp=`<p class="ind">ผู้วิจัยได้มาซึ่งกลุ่มตัวอย่างด้วย${M.smp.lb.replace(/ ·.*/,'')} มีขั้นตอน ดังนี้</p>${LI(ST.steps)}
@@ -3487,7 +3786,7 @@ function ch3(r,X){
   <p class="tcap"><b>ตารางที่ ${tSum}</b> สรุปขั้นตอนการดำเนินการวิจัยตามแบบแผน${D.lb}</p>
   <table class="bk small">
     <thead><tr><th style="width:26%">${D.noun}</th><th>กิจกรรมการดำเนินการวิจัย</th><th style="width:28%">ผลที่ได้รับ</th></tr></thead>
-    <tbody>${P.map((p,i)=>`<tr><td><b>${D.unit} ${i+1}</b><br>${fill(p.t,r)}<br><i>(${p.c})</i></td><td><ol>${p.a.map(a=>`<li>${fill(a,r)}</li>`).join('')}${p.role==='dev'&&P.findIndex(x=>x.role==='dev')===i?`<li>พัฒนาตามขั้นตอน ${devLabel(r)} (${r.merged.length} ขั้นตอน)</li>`:''}</ol></td><td>${p.role==='dev'?`นวัตกรรมต้นแบบที่ผ่านการตรวจสอบคุณภาพ; ค่า IOC และ ${r.effLb}`:ROLE[p.role].out}</td></tr>`).join('')}</tbody>
+    <tbody>${P.map((p,i)=>`<tr><td><b>${D.unit} ${i+1}</b><br>${fill(p.t,r)}<br><i>(${p.c})</i>${r.TL?`<br>ระยะเวลา: ${r.TL.phases[i].months} เดือน (${r.TL.phases[i].range})`:''}</td><td><ol>${phaseActs(r,p,i).map(a=>`<li>${a}</li>`).join('')}</ol></td><td>${phaseOut(r,p,i)}</td></tr>`).join('')}</tbody>
   </table>
   ${flowFig(r,fFlow)}
   <h3>ความสัมพันธ์ระหว่างวัตถุประสงค์ ขั้นตอนการวิจัย และการวิเคราะห์ข้อมูล</h3>
@@ -3519,7 +3818,19 @@ function ch3(r,X){
     ${r.xd.ctrl?`<li><b>ความเป็นธรรม</b> กลุ่มควบคุมได้รับ${r.ctrl}ที่มีคุณภาพ และจะได้รับ${r.inn}หลังสิ้นสุดการทดลอง (Wait-list Control)</li>`:''}
     <li><b>การคุ้มครองข้อมูลส่วนบุคคล</b> เก็บข้อมูลเท่าที่จำเป็นตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล (${cite('pdpa')}) ใช้รหัสแทนชื่อ จัดเก็บในระบบที่เข้ารหัสและจำกัดสิทธิ์ ลบข้อมูลที่ระบุตัวตนก่อนเผยแพร่ และนำเสนอผลในภาพรวมเท่านั้น</li>
     <li><b>ความซื่อตรงทางวิชาการ</b> วิเคราะห์ข้อมูลตามแผนที่กำหนดไว้ล่วงหน้า รายงานผลครบทุกตัวแปรรวมทั้งผลที่ไม่มีนัยสำคัญ และเปิดเผยว่าผู้วิจัยเป็นผู้พัฒนานวัตกรรม จึงใช้ผู้เชี่ยวชาญภายนอกประเมินคุณภาพเพื่อลดอคติ</li>
-  </ol>
+  </ol>`;
+  /* closing framework: phases → activities → results with the timeline, then the pass/fail loop */
+  const fFr=C.nf(),tTl=r.TL?C.nt():null,TL=r.TL;
+  h+=`<h3>กรอบการดำเนินการวิจัย</h3>
+  <p class="ind">จากขั้นตอนการดำเนินการวิจัยข้างต้น ผู้วิจัยสรุปเป็นกรอบการดำเนินการวิจัยตามแบบแผน${D.lb.replace(/\s*\(.*\)$/,'')} (${mcite(D)}) ซึ่งแสดงความเชื่อมโยงของ${D.noun}การวิจัย กิจกรรมการดำเนินการวิจัย และผลที่ได้รับในแต่ละ${D.noun} โดยผลที่ได้จาก${D.noun}ก่อนหน้าเป็นข้อมูลนำเข้าของ${D.noun}ถัดไป${TL?` ใช้ระยะเวลาดำเนินการรวม ${TL.total} เดือน (${TL.range})`:''} หาก${r.inn}ไม่ผ่านเกณฑ์การประเมิน ผู้วิจัยจะปรับปรุงแก้ไขแล้วดำเนินการซ้ำจนผ่านเกณฑ์ ดังภาพที่ ${fFr}</p>
+  ${rdFrameFig(r,fFr)}
+  ${TL?`<p class="ind">ระยะเวลาการดำเนินการวิจัยในแต่ละ${D.noun} แสดงดังตารางที่ ${tTl}</p>
+  <p class="tcap"><b>ตารางที่ ${tTl}</b> ระยะเวลาการดำเนินการวิจัยจำแนกตาม${D.noun}</p>
+  <table class="bk small">
+    <thead><tr><th style="width:36%">${D.noun}</th><th style="width:20%">เดือนที่</th><th style="width:14%">จำนวนเดือน</th><th>ช่วงเวลา</th></tr></thead>
+    <tbody>${P.map((p,i)=>`<tr><td>${D.unit} ${i+1} ${fill(p.t,r)} (${p.c})</td><td style="text-align:center">${tlMonths(TL.phases[i]).replace('เดือนที่ ','')}</td><td style="text-align:center">${TL.phases[i].months}</td><td>${TL.phases[i].range}</td></tr>`).join('')}
+      <tr><td><b>รวม</b></td><td style="text-align:center">1–${TL.total}</td><td style="text-align:center"><b>${TL.total}</b></td><td>${TL.range}</td></tr></tbody>
+  </table>`:''}
 </section>`;
   return h;
 }
@@ -3717,7 +4028,7 @@ function buildDoc(r){
     <li><b>กลุ่มเป้าหมาย</b> ได้แก่ ${sampleSummary(r)} สถานศึกษา........................ ภาคเรียนที่..... ปีการศึกษา.........</li>
   </ul>`:`<h4>1.5.1 ประชากรและกลุ่มตัวอย่าง</h4>
   <ul>
-    <li><b>ประชากร</b> ได้แก่ ${r.lvP} สถานศึกษา........................ ภาคเรียนที่..... ปีการศึกษา......... จำนวน..... คน</li>
+    <li><b>ประชากร</b> ได้แก่ ${r.lvP} สถานศึกษา........................ ภาคเรียนที่..... ปีการศึกษา......... ${popText(r.SM)}</li>
     <li><b>กลุ่มตัวอย่าง</b> ได้แก่ ${sampleSummary(r)}</li>
   </ul>`}
   <h4>1.5.2 ตัวแปรที่ศึกษา</h4>
@@ -4090,7 +4401,7 @@ const REF_CATS=[
   ['lit','การทบทวนวรรณกรรมและช่องว่างการวิจัย','Literature Review & Research Gap',['prisma','webster','mullerbloch','robinson']],
   ['meas','การวัดและคุณภาพเครื่องมือ','Measurement & Instrument Quality',['rovinelli','cronbach','kr','likert','anderson','brennan','koo','landis','brislin','lincoln','boonchom','mcdonald','aiken','lynn','polit','hallsmiley']],
   ['eff','การประเมินประสิทธิภาพและประสิทธิผลของนวัตกรรม (8 มิติ)','Multi-Dimensional Innovation Evaluation',['chaiyong','bloom','goodman','hake','hattie','nieveen','tessmer','brooke','bangor','carroll63','paas92','paas93','newell81','fredricks','custers','barnett','kirkpatrick','lewis13','laugwitz','iso9241_11','davis89','fawcett','hanley','cohen60','sokolova','rupp','carroll07','glasgow','weiner','proctor','levin18','phillips','luke','coburn','rogers']],
-  ['stat','สถิติ กลุ่มตัวอย่าง และการวิเคราะห์พหุตัวแปร','Statistics, Sampling & Multivariate Analysis',['cohen','faul','guenther','wilcoxon','mannwhitney','quade','friedman','krejcie','yamane','cochran','kish','shapiro','levene','tabachnick','hair','kline','green','hotelling','mardia','boxm','hu','preacher']],
+  ['stat','สถิติ กลุ่มตัวอย่าง และการวิเคราะห์พหุตัวแปร','Statistics, Sampling & Multivariate Analysis',['cohen','faul','faul2009','hedges2007','guenther','wilcoxon','mannwhitney','quade','friedman','krejcie','yamane','cochran','kish','shapiro','levene','tabachnick','hair','kline','green','hotelling','mardia','boxm','hu','preacher']],
   ['eth','จริยธรรมและความซื่อตรงทางวิชาการ','Research Ethics & Integrity',['belmont','helsinki','singapore','allea','apaethics','copeai','ostp','kerr','simmons','fair','credit','pdpa','fercit','nrct']],
   ['oth','แหล่งอ้างอิงอื่น','Other Sources',[]]];
 function refCat(k){for(const c of REF_CATS){const [,, ,a,b]=c;if(typeof a==='function'?a(k)||(b||[]).includes(k):a.includes(k))return c[0];}return 'oth';}
@@ -4475,7 +4786,7 @@ function one(c,ctx){
   if(cl.contains('land'))return landXml(c,ctx);
   if(cl.contains('dflow'))return dflowXml(c);
   if(cl.contains('prisma'))return prismaXml(c);
-  if(tg==='FIGURE'&&cl.contains('synth'))return ctx.imgs.has(c)?imgXml(ctx.imgs.get(c)):'';
+  if(tg==='FIGURE'&&cl.contains('synth'))return ctx.imgs.has(c)?imgXml(ctx.imgs.get(c),DX.W,cl.contains('rdframe')?12400:Infinity):'';
   if(cl.contains('doc-note'))return P(inl(c,{sz:28}),{border:true,before:160});
   return blk(c,ctx);
 }
