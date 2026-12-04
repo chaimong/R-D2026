@@ -105,6 +105,48 @@ svg.lucide{width:16px;height:16px;flex-shrink:0}
 #f-eff>label .fnum{display:inline-flex;vertical-align:1px;margin-right:8px}
 #f-eff>label .fen{display:block;white-space:normal;margin:2px 0 0 32px}
 .fopt{font-size:.66rem;font-weight:500;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 5px}
+/* ═══ Home: compact intro, stepped form that fits one screen ═══ */
+.intro{padding-top:20px}
+.intro-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 28px;flex-wrap:wrap}
+.intro .intro-row h1{font-size:clamp(1.2rem,2.1vw,1.55rem);margin:4px 0 0}
+.how{list-style:none;display:flex;gap:8px;margin:0;padding:0;flex-wrap:wrap}
+.how li{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);font-size:.8rem;font-weight:600;color:var(--ink);line-height:1.25}
+.how b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.76rem}
+.how small{display:block;font-weight:400;font-size:.68rem;color:var(--muted)}
+.layout{padding-top:16px}
+.ftabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--rule);background:var(--surface-2)}
+.ftabs button{border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:var(--muted);text-align:center;min-width:0}
+.ftabs button:hover{color:var(--ink)}
+.ftabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ftabs b{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:.74rem}
+.ftabs span{font-size:.78rem;font-weight:600;line-height:1.25;color:inherit}
+.ftabs small{display:block;font-weight:400;font-size:.66rem;color:var(--muted)}
+.ftabs [aria-selected=true]{color:var(--accent-text);border-bottom-color:var(--accent)}
+.ftabs [aria-selected=true] b{background:var(--accent);border-color:var(--accent);color:#fff}
+.ftabs .done b{border-color:var(--ok);color:var(--ok)}
+.ftabs .done[aria-selected=true] b{background:var(--ok);border-color:var(--ok);color:#fff}
+.ftabs .need small{color:var(--warn)}
+.fstep[hidden]{display:none}
+.form-panel>.panel-head{padding:12px 20px}
+.form-panel .progress-wrap{min-width:110px}
+.ffoot{padding:12px 20px 14px;border-top:1px solid var(--rule);background:var(--surface);border-radius:0 0 10px 10px}
+.fnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.fnav .btn{padding:6px 12px;font-size:.82rem}
+.fnav .btn[disabled]{visibility:hidden}
+.fnav-n{font-size:.75rem;color:var(--muted)}
+#genHint a{color:var(--accent-text);font-weight:600}
+.out-col{display:flex;flex-direction:column;gap:24px}
+.out-col .side-info{order:9;display:flex;flex-direction:column;gap:24px}
+.empty{padding:24px 26px}
+.empty p{margin-bottom:14px}
+@media(min-width:640px){.outline{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}}
+@media(min-width:1024px){
+  .form-panel{display:flex;flex-direction:column;max-height:calc(100vh - 104px)}
+  .form-panel .fbody{overflow-y:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+}
+@media(max-width:1023px){.ffoot{position:sticky;bottom:0;z-index:5;box-shadow:0 -6px 16px rgba(0,0,0,.08)}}
+@media(max-width:560px){.ftabs{grid-template-columns:repeat(5,minmax(76px,1fr));overflow-x:auto}
+  .how{flex-wrap:nowrap;width:100%}.how li{flex:1 1 0;min-width:0;padding:4px 8px 4px 4px;font-size:.7rem;gap:6px}.how b{width:22px;height:22px}.how small{display:none}}
 .form-sub{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .form-sub::after{content:'';flex:1;border-top:1px solid var(--rule)}
 .input{display:block;width:100%;font:inherit;font-size:.9rem;color:var(--ink);background-color:var(--surface);border:1px solid var(--rule-strong);border-radius:6px;padding:10px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -791,9 +833,17 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
 
 <!-- ═══ INTRO ═══ -->
 <section class="container intro">
-  <div class="eyebrow">Research Design Workspace</div>
-  <h1>ออกแบบหัวข้อและเค้าโครงการวิจัยและพัฒนานวัตกรรมการศึกษา</h1>
-  <p class="lead">กำหนดองค์ประกอบของการวิจัยและระเบียบวิธีการพัฒนา ระบบจะตรวจสอบความสอดคล้องของตัวแปร สังเคราะห์ขั้นตอนการพัฒนานวัตกรรม เสนอชื่อเรื่องทั้งภาษาไทยและภาษาอังกฤษ และจัดทำร่างเค้าโครงบทที่ 1–3 ตามรูปแบบเอกสารวิชาการ</p>
+  <div class="intro-row">
+    <div>
+      <div class="eyebrow">Research Design Workspace</div>
+      <h1>ออกแบบหัวข้อและเค้าโครงการวิจัยและพัฒนานวัตกรรมการศึกษา</h1>
+    </div>
+    <ol class="how" aria-label="ขั้นตอนการใช้งาน">
+      <li><b>1</b><span>เลือกข้อ 1–5<small>ข้อบังคับ</small></span></li>
+      <li><b>2</b><span>ปรับข้อ 6–17<small>มีค่าเริ่มต้นให้แล้ว</small></span></li>
+      <li><b>3</b><span>สร้างเค้าโครง<small>ดาวน์โหลด .docx / PDF</small></span></li>
+    </ol>
+  </div>
 </section>
 
 <!-- ═══ MAIN ═══ -->
@@ -801,7 +851,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
 
   <!-- LEFT: parameters -->
   <div class="sticky stack">
-    <section class="panel" aria-labelledby="paramTitle">
+    <section class="panel form-panel" aria-labelledby="paramTitle">
       <div class="panel-head">
         <div>
           <h2 class="panel-title" id="paramTitle">องค์ประกอบของการวิจัย</h2>
@@ -812,7 +862,15 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div class="progress"><i id="progBar"></i></div>
         </div>
       </div>
-      <div class="panel-body">
+      <div class="ftabs" role="tablist" aria-label="ส่วนของแบบฟอร์ม">
+        <button type="button" role="tab" data-step="1" aria-selected="true" onclick="goStep(1)"><b>1</b><span>ตัวแปร<small id="stc1">0/5 บังคับ</small></span></button>
+        <button type="button" role="tab" data-step="2" aria-selected="false" onclick="goStep(2)"><b>2</b><span>ระเบียบวิธี<small>ข้อ 7–9</small></span></button>
+        <button type="button" role="tab" data-step="3" aria-selected="false" onclick="goStep(3)"><b>3</b><span>การทดลอง<small>ข้อ 10–13</small></span></button>
+        <button type="button" role="tab" data-step="4" aria-selected="false" onclick="goStep(4)"><b>4</b><span>กลุ่มตัวอย่าง<small>ข้อ 14–16</small></span></button>
+        <button type="button" role="tab" data-step="5" aria-selected="false" onclick="goStep(5)"><b>5</b><span>ประสิทธิภาพ<small>ข้อ 17</small></span></button>
+      </div>
+      <div class="panel-body fbody" id="fbody">
+        <div class="fstep" data-step="1">
         <p class="form-sub">ตัวแปรการวิจัย · Variables</p>
         <div class="field" id="f-level">
           <label for="level"><span class="fnum">1</span>กลุ่มเป้าหมาย<span class="fen">Population</span></label>
@@ -850,7 +908,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div class="hint" id="goalHint">หากเว้นว่าง ระบบใช้ “ผลสัมฤทธิ์ทางการเรียน” · เพิ่มได้หลายตัวเมื่อนวัตกรรมมุ่งพัฒนาผลลัพธ์หลายด้านที่สัมพันธ์กัน</div>
         </div>
 
-        <hr class="divider">
+        </div>
+        <div class="fstep" data-step="2" hidden>
         <p class="form-sub">ระเบียบวิธีการพัฒนา · Methodology</p>
         <div class="layers">
           <b>ระดับ 1</b><span>แบบแผนการวิจัยและพัฒนา — กำหนดระยะของการวิจัยทั้งโครงการ</span>
@@ -882,7 +941,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div class="hint" id="sdHint"></div>
         </div>
 
-        <hr class="divider">
+        </div>
+        <div class="fstep" data-step="3" hidden>
         <p class="form-sub">การทดลอง · Experimental Design</p>
         <div class="field ok" id="f-xd">
           <label for="expDesign"><span class="fnum">10</span>แบบแผนการทดลอง<span class="fen">Experimental Design</span></label>
@@ -920,7 +980,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <input type="text" id="ctrlCond" class="input" value="การจัดการเรียนรู้แบบปกติ" placeholder="เช่น การจัดการเรียนรู้แบบปกติ" oninput="updateExpPreview()">
           <div class="hint">ควรได้รับเนื้อหา ระยะเวลา และผู้สอนเดียวกับกลุ่มทดลอง ต่างกันเฉพาะตัวแปรอิสระ</div>
         </div>
-        <hr class="divider">
+        </div>
+        <div class="fstep" data-step="4" hidden>
         <p class="form-sub">กลุ่มตัวอย่าง · Sampling</p>
         <div class="smp-mode" role="radiogroup" aria-label="ลักษณะผู้เข้าร่วมการทดลอง">
           <button type="button" role="radio" data-m="sample" aria-checked="true" onclick="setSmpMode('sample')"><span class="sm-radio"></span><span><b>กลุ่มตัวอย่าง</b><small>Sample · สุ่มจากประชากร กำหนดขนาดด้วย Power Analysis</small></span></button>
@@ -981,7 +1042,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div class="hint" id="svyHint"></div>
         </div>
 
-        <hr class="divider">
+        </div>
+        <div class="fstep" data-step="5" hidden>
         <p class="form-sub">ประสิทธิภาพนวัตกรรม · Innovation Effectiveness</p>
         <div class="field ok" id="f-eff">
           <label><span class="fnum">17</span>การประเมินประสิทธิภาพและประสิทธิผลของนวัตกรรมแบบหลายมิติ<span class="fen">Multi-Dimensional Innovation Effectiveness Evaluation</span></label>
@@ -989,13 +1051,35 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
           <div id="effList" class="eff-list"></div>
           <div class="eff-foot"><button type="button" class="btn eff-use" onclick="useRecommendedEff()"><i data-lucide="sparkles"></i>ใช้ชุดที่แนะนำ</button><span class="hint" id="effHint" style="margin:0"></span></div>
         </div>
-        <div style="margin-top:24px">
-          <button id="genBtn" onclick="generate()" class="btn btn-primary btn-block" disabled><i data-lucide="file-search"></i>สร้างเค้าโครงการวิจัย</button>
-          <div class="hint" style="text-align:center">กรอกข้อ 1–5 ให้ครบเพื่อเริ่มประมวลผล</div>
         </div>
       </div>
+      <div class="ffoot">
+        <div class="fnav">
+          <button type="button" class="btn" id="stepPrev" onclick="goStep(STEP-1)" disabled><i data-lucide="chevron-left"></i>ย้อนกลับ</button>
+          <span class="fnav-n" id="stepNum">ส่วนที่ 1 / 5</span>
+          <button type="button" class="btn" id="stepNext" onclick="goStep(STEP+1)">ถัดไป<i data-lucide="chevron-right"></i></button>
+        </div>
+        <button id="genBtn" onclick="generate()" class="btn btn-primary btn-block" disabled><i data-lucide="file-search"></i>สร้างเค้าโครงการวิจัย</button>
+        <div class="hint" id="genHint" style="text-align:center;margin-top:6px">เลือกข้อ 1–5 ให้ครบเพื่อเริ่มประมวลผล</div>
+      </div>
     </section>
+  </div>
 
+  <!-- RIGHT: output -->
+  <div class="out-col">
+    <div id="phState" class="empty">
+      <div class="eyebrow">Output</div>
+      <h2>ผลลัพธ์ที่จะได้รับ</h2>
+      <p>เลือกข้อ 1–5 ให้ครบ แล้วกด “สร้างเค้าโครงการวิจัย” ระบบจะจัดทำผลลัพธ์ต่อไปนี้ทันที</p>
+      <ol class="outline">
+        <li><span class="n">I</span><div><b>การตรวจสอบความสอดคล้อง</b><span>ปัญหา นวัตกรรม กรอบแนวคิด และระเบียบวิธี</span></div></li>
+        <li><span class="n">II</span><div><b>ชื่อเรื่องการวิจัย 4 รูปแบบ</b><span>ภาษาไทยและภาษาอังกฤษ</span></div></li>
+        <li><span class="n">III</span><div><b>กรอบแนวคิด วัตถุประสงค์ ระยะการวิจัย</b><span>สอดคล้องกับแบบแผน R&amp;D ที่เลือก</span></div></li>
+        <li><span class="n">IV</span><div><b>ร่างเค้าโครงบทที่ 1–3</b><span>พร้อมอ้างอิง ดาวน์โหลด .docx / พิมพ์ PDF</span></div></li>
+      </ol>
+    </div>
+
+    <div class="side-info">
     <section class="panel panel-body" aria-label="ขอบเขตของระบบ">
       <p class="sec-label" style="margin:0 0 12px">ฐานความรู้ของระบบ · Knowledge Base</p>
       <div class="scope">
@@ -1022,20 +1106,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(TS.
       <details class="st-table"><summary>ดูข้อมูลเป็นตาราง</summary><div id="stTable"></div></details>
       <p class="hint" id="stNote" style="margin:8px 0 0"></p>
     </section>
-  </div>
-
-  <!-- RIGHT: output -->
-  <div>
-    <div id="phState" class="empty">
-      <div class="eyebrow">Output</div>
-      <h2>ผลลัพธ์ของการออกแบบการวิจัย</h2>
-      <p>เมื่อกำหนดองค์ประกอบครบถ้วน ระบบจะจัดทำผลลัพธ์ต่อไปนี้</p>
-      <ol class="outline">
-        <li><span class="n">I</span><div><b>การตรวจสอบความสอดคล้อง</b><span>Alignment check — ปัญหา นวัตกรรม กรอบแนวคิด และระเบียบวิธี</span></div></li>
-        <li><span class="n">II</span><div><b>ชื่อเรื่องการวิจัย 4 รูปแบบ</b><span>Research titles in Thai and English</span></div></li>
-        <li><span class="n">III</span><div><b>กรอบแนวคิด วัตถุประสงค์ และระยะการวิจัย</b><span>Conceptual framework, objectives and research phases</span></div></li>
-        <li><span class="n">IV</span><div><b>ร่างเค้าโครงการวิจัยบทที่ 1–3</b><span>Full proposal draft with citations, printable on A4 / PDF</span></div></li>
-      </ol>
     </div>
 
     <div id="loadState" class="panel loading hidden" aria-live="polite">
@@ -2733,6 +2803,24 @@ function validate(){
   $('f-goal').classList.toggle('ok',$('goal').value.trim()!=='');
   $('progNum').textContent=f;$('progBar').style.width=(f/5*100)+'%';
   $('genBtn').disabled=f<5||busy;
+  /* step tab 1 carries the required count; the generate hint points back to it from other steps */
+  const t1=document.querySelector('.ftabs [data-step="1"]');
+  if(t1){t1.classList.toggle('done',f===5);t1.classList.toggle('need',f<5);$('stc1').textContent=f===5?'ครบแล้ว':`${f}/5 บังคับ`;}
+  const gh=$('genHint');
+  if(gh)gh.innerHTML=f===5?'ข้อ 6–17 มีค่าเริ่มต้นให้แล้ว กดสร้างได้ทันที หรือปรับในส่วนที่ 2–5 ก่อน'
+    :`เลือกข้อ 1–5 ให้ครบเพื่อเริ่มประมวลผล (ยังขาด ${5-f} ข้อ)${STEP!==1?' · <a href="#" onclick="goStep(1);return false">ไปที่ส่วนที่ 1</a>':''}`;
+}
+/* ═══ Stepped form: 5 sections, one visible at a time ═══ */
+var STEP=1;
+function goStep(n){
+  STEP=Math.min(5,Math.max(1,n));
+  document.querySelectorAll('.fstep').forEach(s=>s.hidden=+s.dataset.step!==STEP);
+  document.querySelectorAll('.ftabs [data-step]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.step===STEP)));
+  $('stepPrev').disabled=STEP===1;$('stepNext').disabled=STEP===5;$('stepNum').textContent=`ส่วนที่ ${STEP} / 5`;
+  const fb=$('fbody');fb.scrollTop=0;
+  /* on narrow screens the panel scrolls with the page: bring the tabs back into view */
+  if(innerWidth<1024){const p=document.querySelector('.form-panel').getBoundingClientRect();if(p.top<0)window.scrollBy({top:p.top-80,behavior:'smooth'});}
+  validate();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function cleanLb(s){return s.replace(/^[^\w฀-๿]+/,'').split('(')[0].trim();}
