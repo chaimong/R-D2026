@@ -595,6 +595,9 @@ html.dark .sheet .ck-hl,html.dark .sheet .ck-hl *,html.dark .sheet .blank{color:
 .toast b{display:block}
 
 /* ───────── Proposal document ───────── */
+/* researcher notes (exported as Word comments) */
+.sheet [data-note]::after{content:attr(data-note);display:block;white-space:pre-line;margin:6px 0 10px;padding:7px 12px;border-left:3px solid #c00000;border-radius:0 6px 6px 0;background:rgba(192,0,0,.06);color:#c00000;font:400 12.5px/1.55 var(--sans);text-align:left;text-indent:0;letter-spacing:0;text-transform:none}
+@media print{.sheet [data-note]::after{display:none}}
 .sheet{max-width:820px;margin:0 auto;background:var(--doc-bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.08);padding:72px 72px 72px 92px;font-family:var(--thai-doc);font-size:1.07rem;line-height:1.85}
 @media(max-width:720px){.sheet{padding:36px 22px}}
 /* Math symbols that TH SarabunPSK lacks (≥ ≤ Σ √ μ …) come from Times New Roman, scaled so 16 pt Sarabun ≈ 12 pt Times */
@@ -3768,6 +3771,63 @@ function statSection(r,X,C){
     <tbody>${hyps.map((h,i)=>`<tr><td>${i+1}. ${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</tbody>
   </table>`;
 }
+/* Chapter 1 section 1.5: scope split by R&D phase (participants, variables/issues, instruments, period),
+   then content and time scope. Wording and numbers match the Chapter 3 phase sections. */
+function scopeByPhase(r,cu){
+  const D=r.design,P=D.phases,M=r.SM,TL=r.TL,early=r.lvId==='early',lrn=early?'เด็กปฐมวัย':'ผู้เรียน';
+  const trialAt=P.findIndex(p=>p.role==='trial')>=0?P.findIndex(p=>p.role==='trial'):P.length-1;
+  const firstOf=(p,i)=>P.findIndex(x=>x.role===p.role)===i;
+  const per=i=>TL?`${tlMonths(TL.phases[i])} (${TL.phases[i].months} เดือน · ${TL.phases[i].range})`:'ภาคเรียนที่..... ปีการศึกษา.........';
+  const li=(h,b)=>`<li><b>${h}</b> ${b}</li>`;
+  const who=M.tg?`กลุ่มเป้าหมาย ได้แก่ ${sampleSummary(r)}`:`ประชากร ได้แก่ ${r.lvP} สถานศึกษา........................ ${popText(M)} กลุ่มตัวอย่าง ได้แก่ ${sampleSummary(r)}`;
+  const vars=`<ul>
+      <li>ตัวแปรอิสระ ได้แก่ การจัดการเรียนรู้ด้วย${r.inn}ตามแนวคิด${r.theo}</li>
+      <li>ตัวแปรตาม ได้แก่ ${r.goals.map((g,j)=>`(${j+1}) ${g}`).join(' ')}</li>${r.MV.rel?`
+      <li>ตัวแปรพยากรณ์ (ใน${r.MV.rel.th}) ได้แก่ ${r.MV.pTxt}</li>`:''}</ul>`;
+  const body=(p,i)=>{
+    const out=[],acts=phaseActs(r,p,i);
+    if(i===trialAt&&p.role!=='trial'){ /* designs without a separate trial phase: the try-out happens here */
+      out.push(li(M.tg?'กลุ่มเป้าหมาย':'ประชากรและกลุ่มตัวอย่าง',who),li('ตัวแปรที่ศึกษา',vars));
+    }
+    else if(p.role==='needs'&&firstOf(p,i)){
+      out.push(li('แหล่งข้อมูลและผู้ให้ข้อมูล',`<ol><li>เอกสาร ได้แก่ ${cu.cur} ตำรา และงานวิจัยที่เกี่ยวข้องกับ${r.inn}และแนวคิด${r.theo} ที่ผ่านเกณฑ์การคัดเลือกตามแนวทาง PRISMA 2020</li><li>ผู้${r.ST.teach} จำนวน..... คน ได้มาโดยการเลือกแบบเจาะจง</li>${M.tg
+        ?`<li>${early?'ผู้ปกครองของเด็กปฐมวัย':r.lvP}ในกลุ่มเป้าหมายทั้งหมด จำนวน ${M.P.total} คน</li>`
+        :`<li>${early?'ครูปฐมวัยและผู้ปกครองของเด็กปฐมวัย':r.lvP} จำนวน${M.sn?`ไม่น้อยกว่า ${M.sn}`:'.....'} คน${M.N?` จากประชากร ${M.N.toLocaleString()} คน`:''} กำหนดขนาดด้วย${M.svy.lb} และสุ่มแบบแบ่งชั้นตามสัดส่วน</li>`}</ol>`),
+        li('ประเด็นที่ศึกษา',`สภาพปัญหา “${r.prob}” สภาพปัจจุบัน สภาพที่พึงประสงค์ และความต้องการจำเป็น (PNI<sub>Modified</sub>) ในการพัฒนา${r.inn} รวมทั้งองค์ประกอบของ${r.inn}และหลักการของแนวคิด${r.theo}ที่ได้จากการสังเคราะห์งานวิจัย`),
+        li('เครื่องมือ','แบบวิเคราะห์เอกสาร แบบสัมภาษณ์กึ่งโครงสร้าง และแบบสอบถามสภาพปัจจุบันและสภาพที่พึงประสงค์'));
+    }
+    else if(p.role==='dev'&&firstOf(p,i)){
+      out.push(li('ผู้ให้ข้อมูล',`<ol><li>ผู้เชี่ยวชาญ จำนวน 5 ท่าน ด้านเนื้อหา${r.ST.subR?`${r.ST.subR}`:''} ด้านการออกแบบการเรียนการสอนและเทคโนโลยีการศึกษา และด้านการวัดและประเมินผล ได้มาโดยการเลือกแบบเจาะจง</li><li>${r.lvP}ที่ไม่ใช่${M.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง'} สำหรับการทดลองหาประสิทธิภาพ 3 ขั้น ได้แก่ แบบเดี่ยว 3 คน แบบกลุ่มเล็ก 9 คน และแบบภาคสนาม 30 คน</li></ol>`),
+        li('ตัวแปรที่ศึกษา',`คุณภาพของ${r.inn} (ความเหมาะสมและค่าดัชนีความสอดคล้อง IOC) และประสิทธิภาพของนวัตกรรม (${r.effLb})`),
+        li('กรอบการพัฒนา',`${devLabel(r)} จำนวน ${r.merged.length} ขั้นตอน ได้แก่ ${r.merged.map(s=>s.th).join(' ')}`),
+        li('เครื่องมือ',`${r.inn} แบบประเมินคุณภาพสำหรับผู้เชี่ยวชาญ และ${[...new Set(r.EF.ms.map(m=>effTool(m,r)))].join(' ')}`));
+    }
+    else if(p.role==='trial'&&firstOf(p,i)){
+      out.push(li(M.tg?'กลุ่มเป้าหมาย':'ประชากรและกลุ่มตัวอย่าง',who),
+        li('แบบแผนการทดลอง',`${r.xd.lb} (${GT[r.xd.grp].th})`),
+        li('ตัวแปรที่ศึกษา',vars),
+        li('ระยะเวลาการทดลอง','..... สัปดาห์ สัปดาห์ละ..... ชั่วโมง รวม..... ชั่วโมง'));
+    }
+    else if(p.role==='eval'&&firstOf(p,i)){
+      out.push(li('ผู้ให้ข้อมูล',`${M.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง'}ที่ผ่านการทดลองใช้${r.inn}${M.P&&M.P.total?` จำนวน ${M.P.total} คน`:''} และผู้สอนที่เกี่ยวข้อง`),
+        li('ตัวแปรที่ศึกษา',`ความพึงพอใจของ${lrn}ที่มีต่อ${r.inn} และข้อเสนอแนะเพื่อการปรับปรุง${r.inn}ให้เป็นฉบับสมบูรณ์`),
+        li('เครื่องมือ',SATF(r).tool));
+    }
+    else{ /* a later phase with the same role (e.g. Borg & Gall field tests and revisions) */
+      const k=P.findIndex(x=>x.role===p.role)+1;
+      out.push(li('ผู้ให้ข้อมูล',p.role==='needs'?'แหล่งข้อมูลเช่นเดียวกับ'+D.unit+' '+k:p.role==='dev'?`${r.lvP}ที่ไม่ใช่${M.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง'} และผู้เชี่ยวชาญชุดเดิม`:p.role==='trial'?`${M.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง'}ใน${D.unit} ${k} หรือผู้ใช้ในสภาพจริง`:`${M.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง'}และผู้สอน`));
+    }
+    out.push(li('ขอบเขตการดำเนินงาน',`<ol>${acts.map(a=>`<li>${a}</li>`).join('')}</ol>`),li('ผลที่ได้รับ',phaseOut(r,p,i)),li('ระยะเวลา',per(i)));
+    return `<ul>${out.join('')}</ul>`;
+  };
+  const n=P.length;
+  return `<p class="ind">การวิจัยครั้งนี้เป็นการวิจัยและพัฒนาตามแบบแผน${D.lb.replace(/\s*\(.*\)$/,'')} (${mcite(D)}) แบ่งการดำเนินการวิจัยออกเป็น ${n} ${D.noun} ผู้วิจัยจึงกำหนดขอบเขตของการวิจัยแยกตาม${D.noun} ดังนี้</p>
+  ${P.map((p,i)=>`<h4>1.5.${i+1} ${D.unit} ${i+1} ${fill(p.t,r)} (${p.c})</h4>${body(p,i)}`).join('')}
+  <h4>1.5.${n+1} ขอบเขตด้านเนื้อหา</h4>
+  <p class="ind">${r.ST.content} ระดับ${r.lv} ตาม${cu.cur} เรื่อง........................</p>
+  <h4>1.5.${n+2} ขอบเขตด้านระยะเวลา</h4>
+  <p class="ind">${TL?`ระยะเวลาดำเนินการวิจัยรวม ${TL.total} เดือน (${TL.range}) ได้แก่ ${P.map((p,i)=>`${D.unit} ${i+1} ${TL.phases[i].months} เดือน (${TL.phases[i].range})`).join(' ')} `:''}โดยทดลองใช้${r.inn}ในภาคเรียนที่..... ปีการศึกษา......... ใช้เวลาทดลอง..... สัปดาห์ สัปดาห์ละ..... ชั่วโมง</p>`;
+}
 function roleBlocks(role,r,X,C){
   const inn=r.inn,o=objNo(r,role);
   if(role==='needs')return[
@@ -4111,23 +4171,7 @@ function buildDoc(r){
     ${r.MV.rel?`<li>${r.MV.rel.hyp(r.MV.pTxt,r.goal)}</li>`:''}
   </ol>
   <h3>1.5 ขอบเขตของการวิจัย</h3>
-  ${r.SM.tg?`<h4>1.5.1 กลุ่มเป้าหมาย</h4>
-  <ul>
-    <li><b>กลุ่มเป้าหมาย</b> ได้แก่ ${sampleSummary(r)} สถานศึกษา........................ ภาคเรียนที่..... ปีการศึกษา.........</li>
-  </ul>`:`<h4>1.5.1 ประชากรและกลุ่มตัวอย่าง</h4>
-  <ul>
-    <li><b>ประชากร</b> ได้แก่ ${r.lvP} สถานศึกษา........................ ภาคเรียนที่..... ปีการศึกษา......... ${popText(r.SM)}</li>
-    <li><b>กลุ่มตัวอย่าง</b> ได้แก่ ${sampleSummary(r)}</li>
-  </ul>`}
-  <h4>1.5.2 ตัวแปรที่ศึกษา</h4>
-  <ul>
-    <li><b>ตัวแปรอิสระ</b> ได้แก่ การจัดการเรียนรู้ด้วย${r.inn}ตามแนวคิด${r.theo}</li>
-    <li><b>ตัวแปรตาม</b> ได้แก่ ${[`ประสิทธิภาพของนวัตกรรม (${r.effLb})`,...r.goals,'ความพึงพอใจของผู้เรียน'].map((x,i)=>`(${i+1}) ${x}`).join(' ')}</li>${r.MV.rel?`<li><b>ตัวแปรพยากรณ์ (ใน${r.MV.rel.th})</b> ได้แก่ ${r.MV.pTxt}</li>`:''}
-  </ul>
-  <h4>1.5.3 ขอบเขตด้านเนื้อหา</h4>
-  <p class="ind">${r.ST.content} ระดับ${r.lv} ตาม${cu.cur} เรื่อง........................</p>
-  <h4>1.5.4 ขอบเขตด้านระยะเวลา</h4>
-  <p class="ind">ภาคเรียนที่..... ปีการศึกษา......... ใช้เวลาทดลอง..... สัปดาห์ สัปดาห์ละ..... ชั่วโมง</p>
+  ${scopeByPhase(r,cu)}
   <h3>1.6 นิยามศัพท์เฉพาะ</h3>
   <ol>
     <li><b>${r.inn}</b> หมายถึง นวัตกรรมที่ผู้วิจัยพัฒนาขึ้นโดยประยุกต์ใช้หลักการของแนวคิด${r.theo} และพัฒนาตามขั้นตอน${devLabel(r)} ประกอบด้วย........................</li>
@@ -4444,7 +4488,7 @@ function invXml(sec,ctx){
   /* body paragraphs come from the rendered letter so markup such as E<sub>1</sub> becomes real subscript */
   const bds=k=>[...sec.querySelectorAll(`.${k} .bd`)].map(el=>P(inl(el,{}),{jc:'thaiDistribute',ind:{firstLine:1418}})).join('');
   const sig=(lines,gap)=>(gap?P([T('')],{}):'')+lines.map(l=>P([T(l)],{jc:'center',ind:{left:mid-1200,right:-600}})).join('');
-  let x=P(inl(h,{}),{style:'Heading1',pb:true,bm:h.id})+P(inl(sec.querySelector('p.ind'),{}),{jc:'thaiDistribute',ind:{firstLine:720}})+one(sec.querySelector('ol.inv-tools'),ctx||{});
+  let x=P(inl(h,{}),{style:'Heading1',pb:true,bm:h.id,note:h.dataset.note})+P(inl(sec.querySelector('p.ind'),{}),{jc:'thaiDistribute',ind:{firstLine:720}})+one(sec.querySelector('ol.inv-tools'),ctx||{});
   x+=sectBreak(false,DOCX_SEC++===0);
   /* internal memo */
   x+=`<w:p><w:pPr><w:tabs><w:tab w:val="center" w:pos="${mid}"/></w:tabs><w:spacing w:after="120"/></w:pPr>${garudaXml(1.5,901)}<w:r><w:tab/></w:r>${R([B('บันทึกข้อความ',58)])}</w:p>`;
@@ -4466,10 +4510,50 @@ function invXml(sec,ctx){
   x+=[`คณะ${D} โทร. ${D}`,`ผู้ประสานงาน (ผู้วิจัย) ${D} โทร. ${D}`].map((l,i)=>P([T(l)],{before:i?0:240})).join('');
   INV_LAST=true;return x;
 }
+/* Researcher notes: red guidance on what to fill in, adapt to the local context, or verify before use.
+   Attached to headings as data-note; shown red in the preview and exported as Word comments. */
+function researchNotes(r){
+  const D=r.design,smp=r.SM.tg?'กลุ่มเป้าหมาย':'กลุ่มตัวอย่าง';
+  return[
+    ['H2',/^บทที่ 1/,'ข้อแนะนำ: ตรวจสอบบทที่ 1 ทั้งบท\nข้อความที่ระบบร่างเป็นแนวทางเท่านั้น ผู้วิจัยต้องเรียบเรียงให้เป็นภาษาของตนเอง เติมช่อง "....." (ตัวอักษรสีแดง) ให้ครบ และตรวจให้ชื่อเรื่อง ตัวแปร และวัตถุประสงค์ตรงกันทุกบท'],
+    ['H3',/^1\.1 /,'เพิ่มหลักฐานเชิงประจักษ์ตามบริบทจริง\nระบุข้อมูลที่แสดงว่าปัญหามีอยู่จริง เช่น ผลสัมฤทธิ์ย้อนหลัง 2–3 ปี ผล O-NET/NT/RT รายงานการประเมินตนเองของสถานศึกษา (SAR) หรือผลการสำรวจเบื้องต้น พร้อมอ้างอิง แล้วเชื่อมโยงนโยบาย หลักสูตร และงานวิจัยที่ชี้ว่านวัตกรรมที่เลือกแก้ปัญหานี้ได้ ความยาวที่เหมาะสม 1–2 หน้า'],
+    ['H3',/^1\.2 /,'ตรวจสอบคำถามการวิจัย\nคำถามแต่ละข้อต้องตอบได้ด้วยวัตถุประสงค์ข้อเดียวกันและผลการวิจัยในระยะที่ตรงกัน ใช้ภาษาที่เป็นคำถามและวัดผลได้'],
+    ['H3',/^1\.3 /,'ตรวจสอบวัตถุประสงค์การวิจัย\nขึ้นต้นด้วย "เพื่อ" ใช้คำกริยาที่วัดผลได้ (ศึกษา พัฒนา เปรียบเทียบ ประเมิน) จำนวนข้อเท่ากับคำถามการวิจัย และเรียงตามระยะของแบบแผน '+D.lb],
+    ['H3',/^1\.4 /,'ตรวจสอบสมมติฐานการวิจัย\nเขียนเฉพาะประเด็นที่ทดสอบด้วยสถิติอนุมาน ทิศทางของสมมติฐาน (ทางเดียว/สองทาง) ต้องมีเหตุผลจากงานวิจัยในบทที่ 2 รองรับ และตรงกับสถิติในบทที่ 3'],
+    ['H3',/^1\.5 /,'เติมขอบเขตตามบริบทจริง\nระบุชื่อสถานศึกษา ภาคเรียน ปีการศึกษา จำนวนห้องเรียนและจำนวนคน หน่วยการเรียนรู้/เนื้อหา และจำนวนสัปดาห์ที่ทดลอง ตัวเลขทุกจุดต้องตรงกับบทที่ 3'],
+    ['H3',/^1\.6 /,'เขียนนิยามเชิงปฏิบัติการ\nนิยามต้องบอกว่าวัดอย่างไร ด้วยเครื่องมือใด และใช้เกณฑ์ใด ไม่คัดลอกจากพจนานุกรม และเติมองค์ประกอบของนวัตกรรมในช่อง "....."'],
+    ['H3',/^1\.7 /,'ปรับประโยชน์ที่คาดว่าจะได้รับ\nระบุประโยชน์ต่อผู้เรียน ผู้สอน สถานศึกษา และวงวิชาการ ให้สอดคล้องกับผลที่ได้จริงจากแต่ละวัตถุประสงค์'],
+    ['H2',/^บทที่ 2/,'ข้อแนะนำ: บทที่ 2 ต้องเขียนเนื้อหาเอง\nระบบสร้างเฉพาะโครงหัวข้อและแนวทาง ผู้วิจัยต้องอ่านและสังเคราะห์จากแหล่งข้อมูลจริง อ้างอิงแบบ APA 7th ทุกครั้ง และตรวจว่าทุกการอ้างอิงในเนื้อหามีในบรรณานุกรม'],
+    ['H3',/^2\.1 /,'ระบุหลักสูตรให้ตรงกับสถานศึกษา\nใส่มาตรฐาน/ตัวชี้วัด หรือผลการเรียนรู้ของหน่วยที่ใช้ทดลองจริง และหลักสูตรสถานศึกษาฉบับปัจจุบัน'],
+    ['H3',/^2\.\d+ งานวิจัยที่เกี่ยวข้อง/,'ทบทวนงานวิจัยจริง\nสรุปแต่ละเรื่อง: ผู้วิจัย (ปี) วัตถุประสงค์ กลุ่มตัวอย่าง เครื่องมือ และผลการวิจัย ควรเป็นงานย้อนหลังไม่เกิน 5–10 ปี ทั้งในและต่างประเทศ'],
+    ['H3',/^2\.\d+ การวิเคราะห์ การสังเคราะห์/,'เติมตารางด้วยงานวิจัยที่ผ่านเกณฑ์คัดเลือก\nแทนเครื่องหมาย "........" ในตาราง 2.1–2.3 ด้วยข้อมูลจริง ปรับจำนวนแถวตามจำนวนงานวิจัย และตรวจว่าช่องว่างการวิจัยมีหลักฐานรองรับ'],
+    ['H3',/^2\.\d+ กรอบแนวคิดการวิจัย/,'ตรวจสอบกรอบแนวคิด\nทุกองค์ประกอบต้องมีที่มาจากเนื้อหาในบทที่ 2 และตัวแปรต้องตรงกับบทที่ 1 และบทที่ 3'],
+    ['H2',/^บทที่ 3/,`ข้อแนะนำ: ตรวจสอบวิธีดำเนินการวิจัย\nปรับรายละเอียดทุก${D.noun}ให้ตรงกับบริบทจริง ได้แก่ จำนวนผู้เชี่ยวชาญ จำนวนผู้ให้ข้อมูล สถานที่ และระยะเวลา และเติมช่อง "....." ให้ครบ`],
+    ['H4',/(ประชากรและกลุ่มตัวอย่าง|กลุ่มเป้าหมาย)$/,`ตรวจสอบข้อมูล${smp}\nใช้จำนวนจริงจากทะเบียนนักเรียนของสถานศึกษา ระบุภาคเรียนและปีการศึกษา${r.SM.tg?'':' และแนบภาพหน้าจอผลการคำนวณจาก G*Power ในภาคผนวก'}`],
+    ['H4',/การกำหนดขนาดกลุ่มตัวอย่าง/,'ยืนยันค่าที่ใช้คำนวณ\nควรอ้างอิงขนาดอิทธิพล (Effect Size) จากงานวิจัยหรือการวิเคราะห์อภิมานที่ใกล้เคียง และตรวจผลด้วยโปรแกรม G*Power อีกครั้ง'],
+    ['H4',/แบบแผนการทดลอง$/,'ตรวจสอบแบบแผนการทดลอง\nตรวจว่าแบบแผนทำได้จริงในสถานศึกษา (สุ่มได้หรือใช้ห้องเรียนเดิม) และระบุข้อจำกัดด้านความตรงภายใน'],
+    ['H4',/เกณฑ์การคัดเลือกผู้เชี่ยวชาญ/,'ระบุผู้เชี่ยวชาญ\nระบุคุณสมบัติให้ชัด (วุฒิการศึกษา ตำแหน่งทางวิชาการ ประสบการณ์) และจัดทำหนังสือขอเชิญตามภาคผนวก ข'],
+    ['H4',/การเก็บรวบรวมข้อมูล$/,'ระบุวัน เวลา และสถานที่จริง\nระบุช่วงเวลาที่เก็บข้อมูลให้ตรงกับปฏิทินการศึกษาและกรอบระยะเวลาท้ายบท'],
+    ['H3',/^การสร้างและหาคุณภาพของเครื่องมือ/,'แนบเครื่องมือฉบับสมบูรณ์\nระบุจำนวนข้อ ลักษณะข้อคำถาม และแนบเครื่องมือทุกฉบับในภาคผนวก พร้อมผลการหาคุณภาพเมื่อดำเนินการแล้ว'],
+    ['H3',/^สถิติที่ใช้ในการวิเคราะห์ข้อมูล/,'ตรวจข้อตกลงเบื้องต้นของสถิติ\nทดสอบการแจกแจงปกติและความแปรปรวนก่อนวิเคราะห์ หากไม่เป็นไปตามข้อตกลงให้ใช้สถิตินอนพาราเมตริกที่ระบุไว้'],
+    ['H3',/^การพิทักษ์สิทธิ์/,'ขอรับรองจริยธรรมก่อนเก็บข้อมูล\nยื่นต่อคณะกรรมการจริยธรรมการวิจัยในมนุษย์ของหน่วยงาน แล้วระบุเลขที่และวันที่ของหนังสือรับรองเมื่อได้รับ'],
+    ['H3',/^กรอบการดำเนินการวิจัย/,'ปรับช่วงเวลาให้ตรงกับปฏิทินจริง\nตรวจว่าเดือนในภาพและตารางตรงกับภาคเรียนที่ทดลอง และสอดคล้องกับรายละเอียดแต่ละ'+D.noun],
+    ['H2',/^บรรณานุกรม/,'ตรวจสอบรายการอ้างอิงกับต้นฉบับ\nตรวจปี ชื่อเรื่อง เลขหน้า และ DOI ของทุกรายการตามรูปแบบ APA 7th และเพิ่มเอกสารที่ผู้วิจัยอ้างอิงเพิ่มเติมในบทที่ 1–2'],
+    ['H2',/^ภาคผนวก ข/,'ปรับหนังสือให้ตรงกับหน่วยงาน\nแก้ชื่อหน่วยงาน เลขที่หนังสือ ชื่อผู้เชี่ยวชาญ และผู้ลงนามให้ตรงกับระเบียบงานสารบรรณของหน่วยงานผู้วิจัย']];
+}
+function applyNotes(root,r){
+  /* a note already placed (first open) stays put when the draft is scanned again before export */
+  const N=researchNotes(r),have=new Set([...root.querySelectorAll('[data-note]')].map(h=>h.dataset.note));
+  const used=new Set(N.map(([,,note],k)=>have.has(note)?k:-1).filter(k=>k>=0));
+  root.querySelectorAll('h2,h3,h4').forEach(h=>{
+    const t=h.textContent.replace(/[​­]/g,'').replace(/\s+/g,' ').trim();
+    N.forEach(([tag,re,note],k)=>{if(h.tagName===tag&&!used.has(k)&&!h.dataset.note&&re.test(t)){h.dataset.note=note;used.add(k);}});
+  });
+}
 async function openChapter(){
   if(!CR)return;
   try{await document.fonts.load('16.5px Sarabun');await document.fonts.load('700 16.5px Sarabun');}catch(e){}
-  $('chapterContent').innerHTML=buildDoc(CR)+'<section class="ch" id="ckDoc"></section><section class="ch" id="invDoc"></section>';thaiSpacing($('chapterContent'));
+  $('chapterContent').innerHTML=buildDoc(CR)+'<section class="ch" id="ckDoc"></section><section class="ch" id="invDoc"></section>';applyNotes($('chapterContent'),CR);thaiSpacing($('chapterContent'));
   markBlanks($('chapterContent'));
   ckLoad(CR);ckDocRender();invDocRender();buildToc();ckRender();ckCur='';toggleCk(innerWidth>=1000);
   const sc=$('docScroll');if(!sc._ck){sc.addEventListener('scroll',ckSyncScroll,{passive:true});sc._ck=1;}
@@ -4649,7 +4733,7 @@ const TH_SEG=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('th',{
 function thaiBreaks(s){return TH_SEG?s.replace(/[\u0E01-\u0E5B]{2,}/g,m=>[...TH_SEG.segment(m)].map(x=>x.segment).join('\u200B')):s;}
 function rp(st={}){let x='';
   if(st.mf){const f=st.mf;x+=`<w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}" w:cs="${f}"/>`;}
-  if(st.b)x+='<w:b/><w:bCs/>';if(st.i)x+='<w:i/><w:iCs/>';if(st.sz)x+=`<w:sz w:val="${st.sz}"/><w:szCs w:val="${st.sz}"/>`;if(st.u)x+='<w:u w:val="single"/>';if(st.va)x+=`<w:vertAlign w:val="${st.va}"/>`;return x?`<w:rPr>${x}</w:rPr>`:'';}
+  if(st.b)x+='<w:b/><w:bCs/>';if(st.i)x+='<w:i/><w:iCs/>';if(st.sz)x+=`<w:sz w:val="${st.sz}"/><w:szCs w:val="${st.sz}"/>`;if(st.u)x+='<w:u w:val="single"/>';if(st.va)x+=`<w:vertAlign w:val="${st.va}"/>`;if(st.color)x+=`<w:color w:val="${st.color}"/>`;return x?`<w:rPr>${x}</w:rPr>`:'';}
 function R(items){
   const a=items.filter(x=>x.br||x.tab||x.t);
   return a.map((it,i)=>{
@@ -4657,7 +4741,8 @@ function R(items){
     if(it.tab)return '<w:r><w:tab/></w:r>';
     let t=it.t;if(i===0||a[i-1].br)t=t.replace(/^ +/,'');if(i===a.length-1||a[i+1].br)t=t.replace(/ +$/,'');
     t=thaiBreaks(t);
-    const run=(s,st)=>`<w:r>${rp(st)}<w:t xml:space="preserve">${xe(s)}</w:t></w:r>`;
+    /* blanks the researcher must fill (".....") are printed red so none is missed */
+    const run=(s,st)=>s.split(/(\.{4,})/).map((q,k)=>q?`<w:r>${rp(k%2?{...st,color:'C00000'}:st)}<w:t xml:space="preserve">${xe(q)}</w:t></w:r>`:'').join('');
     const seg=s=>s.split(MATH_RE).map((p,k)=>!p?'':k%2?run(p,{...it.st,mf:SYM_RE.test(p)?'Segoe UI Symbol':'Times New Roman',sz:Math.round((it.st.sz||32)*.75)}):run(p,it.st)).join('');
     return t.split('\t').map((s,j)=>(j?`<w:r>${rp(it.st)}<w:tab/></w:r>`:'')+(s?seg(s):'')).join('');
   }).join('');
@@ -4670,7 +4755,18 @@ function P(items,o={}){
     (o.before||o.after)&&`<w:spacing w:before="${o.before||0}" w:after="${o.after||0}"/>`,
     o.ind&&`<w:ind${o.ind.left!=null?` w:left="${o.ind.left}"`:''}${o.ind.right!=null?` w:right="${o.ind.right}"`:''}${o.ind.hanging?` w:hanging="${o.ind.hanging}"`:''}${o.ind.firstLine?` w:firstLine="${o.ind.firstLine}"`:''}/>`,
     o.jc&&`<w:jc w:val="${o.jc}"/>`].filter(Boolean).join('');
-  const bm=o.bm?bmXml(o.bm):null,tc=o.bm&&TOC_TC[o.bm]?tcField(TOC_TC[o.bm]):'';return `<w:p>${ppr?`<w:pPr>${ppr}</w:pPr>`:''}${bm?bm[0]:''}${tc}${R(items)}${bm?bm[1]:''}</w:p>`;
+  const bm=o.bm?bmXml(o.bm):null,tc=o.bm&&TOC_TC[o.bm]?tcField(TOC_TC[o.bm]):'';
+  /* researcher note → Word comment anchored to the whole paragraph */
+  const cid=o.note?COMMENTS.push(o.note)-1:null;
+  const cs=cid!=null?`<w:commentRangeStart w:id="${cid}"/>`:'',ce=cid!=null?`<w:commentRangeEnd w:id="${cid}"/><w:r><w:commentReference w:id="${cid}"/></w:r>`:'';
+  return `<w:p>${ppr?`<w:pPr>${ppr}</w:pPr>`:''}${bm?bm[0]:''}${cs}${tc}${R(items)}${ce}${bm?bm[1]:''}</w:p>`;
+}
+/* Word comments: red guidance notes the researcher should act on before submitting */
+let COMMENTS=[];
+function commentsXml(){
+  const d=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:comments ${NS}>${COMMENTS.map((t,i)=>`<w:comment w:id="${i}" w:author="R&amp;D Topic Generator" w:initials="RD" w:date="${d}">${
+    t.split('\n').map((line,k)=>`<w:p><w:pPr><w:spacing w:after="60"/></w:pPr><w:r><w:rPr>${k?'':'<w:b/><w:bCs/>'}<w:color w:val="C00000"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr><w:t xml:space="preserve">${xe(line)}</w:t></w:r></w:p>`).join('')}</w:comment>`).join('')}</w:comments>`;
 }
 /* tables */
 const BD=(side,val,sz)=>`<w:${side} w:val="${val}" w:sz="${sz}" w:space="0" w:color="000000"/>`;
@@ -4849,9 +4945,9 @@ function one(c,ctx){
   if(tg==='SECTION'&&cl.contains('toc'))return tocXml(c);
   if(tg==='SECTION'&&c.id==='invDoc')return invXml(c,ctx);
   if(tg==='SECTION'){const prev=ctx.refs;ctx.refs=cl.contains('refs');ctx.pb=true;const x=blk(c,ctx);ctx.refs=prev;return x;}
-  if(tg==='H2')return P(inl(c,{}),{style:'Heading1',pb:pb(),bm:c.id});
-  if(tg==='H3')return P(inl(c,{}),{style:'Heading2',pb:pb(),bm:c.id});
-  if(tg==='H4')return P(inl(c,{}),{style:'Heading3'});
+  if(tg==='H2')return P(inl(c,{}),{style:'Heading1',pb:pb(),bm:c.id,note:c.dataset.note});
+  if(tg==='H3')return P(inl(c,{}),{style:'Heading2',pb:pb(),bm:c.id,note:c.dataset.note});
+  if(tg==='H4')return P(inl(c,{}),{style:'Heading3',note:c.dataset.note});
   if(tg==='P'){
     if(cl.contains('tcap'))return P(inl(c,{}),{keepNext:1,before:160,bm:c.id});
     if(cl.contains('fcap'))return P(inl(c,{}),{jc:'center',after:160,bm:c.id});
@@ -4863,8 +4959,15 @@ function one(c,ctx){
     return P(inl(c,base),{jc:ctx.inCell?'left':'thaiDistribute',ind:cl.contains('ind')&&!ctx.inCell?{firstLine:720}:null});
   }
   if(tg==='OL'||tg==='UL'){
-    const ind=ctx.inCell?{left:300,hanging:300}:{left:1080,hanging:360};
-    return [...c.children].map((li,i)=>P([{t:(tg==='OL'?`${i+1}.`:'•')+'\t',st:base},...inl(li,base)],{ind,tabs:[ind.left],jc:ctx.inCell?'left':'thaiDistribute'})).join('');
+    /* nested lists (a list inside an item) become their own deeper-indented paragraphs */
+    const lv=ctx.listLv||0,ind=ctx.inCell?{left:300+lv*300,hanging:300}:{left:1080+lv*420,hanging:lv?420:360};
+    const mark=(i)=>tg==='OL'?(lv?`${i+1})`:`${i+1}.`):(lv?'–':'•');
+    return [...c.children].map((li,i)=>{
+      const sub=[...li.children].filter(x=>x.tagName==='OL'||x.tagName==='UL');
+      let own=li;if(sub.length){own=li.cloneNode(true);own.querySelectorAll(':scope>ol,:scope>ul').forEach(x=>x.remove());}
+      return P([{t:mark(i)+'\t',st:base},...inl(own,base)],{ind,tabs:[ind.left],jc:ctx.inCell?'left':'thaiDistribute'})+
+        sub.map(s=>one(s,{...ctx,listLv:lv+1})).join('');
+    }).join('');
   }
   if(tg==='TABLE'&&cl.contains('swim'))return swimXml(c);
   if(tg==='TABLE')return tableXml(c,ctx);
@@ -4893,7 +4996,7 @@ ${[[1,160,0,0,1],[2,0,850,0,0],[3,0,1300,1300,0],[4,40,0,0,0]].map(([n,bf,l,hg,b
 async function downloadDocx(){
   if(!CR)return;
   if(!ckComplete())return ckBlocked();
-  ckDocRender();
+  ckDocRender();applyNotes($('chapterContent'),CR);
   const btn=$('docxBtn'),old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span><span class="hide-sm">กำลังสร้างไฟล์…</span>';
   try{
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
@@ -4901,18 +5004,18 @@ async function downloadDocx(){
     const pxTw=DX.W/(sheet.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));
     const zip=new JSZip(),imgs=new Map();let n=0;
     for(const fig of sheet.querySelectorAll('figure.synth')){const im=await svgToPng(fig.querySelector('svg'));n++;im.n=n;im.rid='rIdImg'+n;imgs.set(fig,im);zip.file(`word/media/figure${n}.png`,im.b64,{base64:true});}
-    DOCX_SEC=0;BODY_START=true;BM_ID=0;TOC_TC={};INV_LAST=false;
+    DOCX_SEC=0;BODY_START=true;BM_ID=0;TOC_TC={};INV_LAST=false;COMMENTS=[];
     const body=blk(sheet,{pxTw,imgs});
     const sect=INV_LAST?letterSect():sectXml(false,DOCX_SEC===0);if(INV_LAST)zip.file('word/media/garuda.png',GARUDA,{base64:true});
     zip.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}${sect}</w:body></w:document>`);
-    zip.file('word/styles.xml',stylesXml());
+    zip.file('word/styles.xml',stylesXml());if(COMMENTS.length)zip.file('word/comments.xml',commentsXml());
     zip.file('word/settings.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ${NS}><w:hideSpellingErrors/><w:hideGrammaticalErrors/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:doNotExpandShiftReturn/><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`);
     zip.file('word/header0.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p/></w:hdr>`);zip.file('word/header1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:hdr>`);
-    zip.file('word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdHdr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdHdr0" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header0.xml"/>${INV_LAST?'<Relationship Id="rIdGaruda" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/garuda.png"/>':''}${[...imgs.values()].map(im=>`<Relationship Id="${im.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/figure${im.n}.png"/>`).join('')}</Relationships>`);
+    zip.file('word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdHdr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdHdr0" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header0.xml"/>${INV_LAST?'<Relationship Id="rIdGaruda" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/garuda.png"/>':''}${[...imgs.values()].map(im=>`<Relationship Id="${im.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/figure${im.n}.png"/>`).join('')}${COMMENTS.length?'<Relationship Id="rIdComments" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>':''}</Relationships>`);
     const title=sheet.querySelector('.cover h1')?.textContent.trim()||'Research Proposal';
     zip.file('docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(title)}</dc:title><dc:creator>R&amp;D Topic Generator</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/,'Z')}</dcterms:created></cp:coreProperties>`);
     zip.file('_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
-    zip.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/header0.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+    zip.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/header0.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>${COMMENTS.length?'<Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>':''}</Types>`);
     const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
     window._lastDocx=blob;
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`เค้าโครงวิจัย_${title.replace(/[\\/:*?"<>|]/g,'').slice(0,40).trim()}.docx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
